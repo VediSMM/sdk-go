@@ -1,0 +1,45 @@
+# Руководство VediSMM Go SDK
+
+## Жизненный цикл клиента и авторизация
+
+Создайте один `Client`/`SDK` и переиспользуйте его. SDK клонирует переданный `http.Client`, сохраняет transport, jar и timeout, но заменяет `CheckRedirect` на `http.ErrUseLastResponse`. Bearer credential не может уйти на другой origin.
+
+Base URL по умолчанию — `https://vedismm.ru/api/v1`. Пользовательский адрес обязан использовать HTTPS; HTTP разрешён только для loopback. Для ротации credential используйте `WithTokenProvider`. Provider получает context и не должен логировать или сохранять token.
+
+## Вызов операций
+
+Именованный метод сервиса принимает `context.Context` и `CallOptions`:
+
+- `Path` безопасно подставляет `{parameters}` и отклоняет лишние/пропущенные значения;
+- `Query` использует `url.Values` с повторяющимися ключами;
+- `Body` кодируется в JSON и может повторяться;
+- `RawBody` — одноразовый `io.Reader`, который автоматически не повторяется;
+- `BodyFactory` создаёт новый `io.ReadCloser` для каждой безопасной попытки;
+- `ContentType`, `Headers`, `IdempotencyKey` и `IfMatch` управляют protocol metadata;
+- `Sink` потоково принимает ответ и принадлежит приложению.
+
+## Ошибки, cancellation и повторы
+
+Используйте `errors.As` с `*APIError`, `*RateLimitError`, `*PreconditionFailedError`, `*TimeoutError`, `*CancelledError`, `*TransportError`, `*RedirectError` и `*DecodeError`. После маскирования сохраняются status, code, detail, validation errors, request ID и ограниченный `RetryAfter`.
+
+Один context deadline охватывает все попытки. По умолчанию разрешены две дополнительные попытки. `429`, `502`, `503`, `504` и временные transport failures повторяются только для `GET`, `PUT`, `DELETE` либо при `IdempotencyKey`. `Retry-After` ограничен 30 секундами.
+
+## Пагинация
+
+`Pager[T]` — pull iterator. Вызывайте `Next(ctx)`, пока `ok` не станет false. Fetcher получает только непрозрачный cursor предыдущей страницы. Пустые и циклические cursors отклоняются, goroutine не создаётся.
+
+## Конкурентные изменения
+
+Сохраняйте `Response.ETag` и передавайте через `CallOptions.IfMatch`. После `PreconditionFailedError` перечитайте ресурс и применяйте изменение к свежей версии осознанно.
+
+## Медиа
+
+`RawBody` подходит для одной upload-попытки, `BodyFactory` — для воспроизводимого потока. Передавайте точный multipart content type с boundary. Для download используйте `Sink`; закрывает его приложение. Для больших файлов явно увеличьте безопасный лимит ответа.
+
+## Задания публикации
+
+`WaitForJob` опрашивает `JobFetcher` с конечным timeout и context cancellation, возвращает `succeeded`/`partially_succeeded`, создаёт `JobFailedError` для `failed`/`cancelled` и не оставляет goroutine.
+
+## Webhooks
+
+`VerifyWebhook` получает исходные байты тела, timestamp и подпись `v1=<64 lowercase hex>`. Используются HMAC-SHA256 и `hmac.Equal`, проверяется временное окно. `MemoryReplayStore` безопасен для concurrency; распределённой системе следует реализовать атомарную уникальную вставку или `SET NX`.
