@@ -6,6 +6,11 @@ Create one `Client`/`SDK` and reuse it. The SDK clones an injected `http.Client`
 
 The default base URL is `https://vedismm.ru/api/v1`. Custom URLs require HTTPS; HTTP is accepted only for loopback hosts. Use `WithTokenProvider` for rotating credentials. Providers receive the request context and must not log or persist tokens.
 
+Authenticated calls send the same in-memory credential through both
+`Authorization: Bearer` and VediSMM's `X-API-Token` proxy fallback. The API
+gives `Authorization` priority. Both headers are SDK-managed and must never be
+logged.
+
 ## Calling operations
 
 Named service methods take `context.Context` first and `CallOptions` second:

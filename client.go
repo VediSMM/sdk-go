@@ -339,7 +339,7 @@ func prepareHeaders(options CallOptions, token string) (http.Header, error) {
 	headers := make(http.Header)
 	headers.Set("Accept", "application/json, application/problem+json")
 	for name, values := range options.Headers {
-		if !validHeaderName(name) || strings.EqualFold(name, "Authorization") || strings.EqualFold(name, "Host") || strings.EqualFold(name, "Content-Length") {
+		if !validHeaderName(name) || strings.EqualFold(name, "Authorization") || strings.EqualFold(name, "X-API-Token") || strings.EqualFold(name, "Host") || strings.EqualFold(name, "Content-Length") {
 			return nil, &ConfigurationError{Message: "invalid or reserved request header: " + name}
 		}
 		for _, value := range values {
@@ -351,6 +351,7 @@ func prepareHeaders(options CallOptions, token string) (http.Header, error) {
 	}
 	if token != "" {
 		headers.Set("Authorization", "Bearer "+token)
+		headers.Set("X-API-Token", token)
 	}
 	if options.IdempotencyKey != "" {
 		if err := validateHeaderValue("idempotency key", options.IdempotencyKey); err != nil {

@@ -54,6 +54,9 @@ func TestClientBuildsEncodedAuthenticatedRequestAndMetadata(t *testing.T) {
 	if got := captured.Header.Get("Authorization"); got != "Bearer pat_secret" {
 		t.Fatalf("Authorization = %q", got)
 	}
+	if got := captured.Header.Get("X-API-Token"); got != "pat_secret" {
+		t.Fatalf("X-API-Token = %q", got)
+	}
 	if got := captured.Header.Get("If-Match"); got != `"v1"` {
 		t.Fatalf("If-Match = %q", got)
 	}

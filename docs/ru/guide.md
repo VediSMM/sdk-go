@@ -6,6 +6,10 @@
 
 Base URL по умолчанию — `https://vedismm.ru/api/v1`. Пользовательский адрес обязан использовать HTTPS; HTTP разрешён только для loopback. Для ротации credential используйте `WithTokenProvider`. Provider получает context и не должен логировать или сохранять token.
 
+Авторизованные запросы передают один credential через `Authorization: Bearer`
+и proxy-fallback VediSMM `X-API-Token`; API отдаёт приоритет стандартному
+заголовку. Оба заголовка управляются SDK и не должны логироваться.
+
 ## Вызов операций
 
 Именованный метод сервиса принимает `context.Context` и `CallOptions`:
