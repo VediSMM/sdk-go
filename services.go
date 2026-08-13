@@ -520,6 +520,9 @@ func (service *TrackingLinksService) Create(ctx context.Context, input CreateTra
 	if err != nil {
 		return nil, err
 	}
+	if err := requireLifecycleHeader(options, "Idempotency-Key"); err != nil {
+		return nil, err
+	}
 	options.Body = input
 	return callTyped[TrackingLinkResponse](service.client, ctx, "createTrackingLink", options)
 }
@@ -530,6 +533,9 @@ func (service *TrackingLinksService) List(ctx context.Context, filter TrackingLi
 	if err != nil {
 		return nil, err
 	}
+	if err := rejectReservedQuery(options.Query, "cursor", "limit"); err != nil {
+		return nil, err
+	}
 	options.Query = mergeTrackingLinkListFilter(options.Query, filter, filter.Cursor)
 	return callTyped[TrackingLinkListResponse](service.client, ctx, "listTrackingLinks", options)
 }
@@ -537,6 +543,9 @@ func (service *TrackingLinksService) List(ctx context.Context, filter TrackingLi
 // Iterate lazily follows opaque server cursors without starting goroutines.
 func (service *TrackingLinksService) Iterate(filter TrackingLinkListFilter, functionalOptions ...CallOption) *Pager[TrackingLink] {
 	options, optionsErr := applyCallOptions(functionalOptions)
+	if optionsErr == nil {
+		optionsErr = rejectReservedQuery(options.Query, "cursor", "limit")
+	}
 	return NewPager(func(ctx context.Context, cursor *string) (Page[TrackingLink], error) {
 		if optionsErr != nil {
 			return Page[TrackingLink]{}, optionsErr
@@ -567,6 +576,9 @@ func (service *TrackingLinksService) Disable(ctx context.Context, id int64, func
 	if err != nil {
 		return nil, err
 	}
+	if err := requireLifecycleHeader(options, "If-Match"); err != nil {
+		return nil, err
+	}
 	options.Path = mergePath(options.Path, "id", strconv.FormatInt(id, 10))
 	return callTyped[TrackingLinkResponse](service.client, ctx, "disableTrackingLink", options)
 }
@@ -575,6 +587,9 @@ func (service *TrackingLinksService) Disable(ctx context.Context, id int64, func
 func (service *TrackingLinksService) Archive(ctx context.Context, id int64, functionalOptions ...CallOption) (*Result[TrackingLinkResponse], error) {
 	options, err := applyCallOptions(functionalOptions)
 	if err != nil {
+		return nil, err
+	}
+	if err := requireLifecycleHeader(options, "If-Match"); err != nil {
 		return nil, err
 	}
 	options.Path = mergePath(options.Path, "id", strconv.FormatInt(id, 10))
@@ -643,6 +658,9 @@ func callTrackingAnalytics[T any](service *TrackingAnalyticsService, ctx context
 	if err != nil {
 		return nil, err
 	}
+	if err := rejectReservedQuery(options.Query, "from", "to", "link_id", "post_id", "network"); err != nil {
+		return nil, err
+	}
 	options.Query = mergeTrackingFilter(options.Query, filter)
 	return callTyped[T](service.client, ctx, operationID, options)
 }
@@ -655,6 +673,9 @@ func callTrackingAnalyticsPage[T any](service *TrackingAnalyticsService, ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err := rejectReservedQuery(options.Query, "from", "to", "link_id", "post_id", "network", "cursor", "limit"); err != nil {
+		return nil, err
+	}
 	options.Query = mergeTrackingAnalyticsListFilter(options.Query, filter, filter.Cursor)
 	return callTyped[T](service.client, ctx, operationID, options)
 }
@@ -663,6 +684,9 @@ func trackingAnalyticsPager[T any, R any](service *TrackingAnalyticsService, ope
 	options, optionsErr := applyCallOptions(functionalOptions)
 	if optionsErr == nil {
 		optionsErr = validateTrackingNetwork(filter.Network)
+	}
+	if optionsErr == nil {
+		optionsErr = rejectReservedQuery(options.Query, "from", "to", "link_id", "post_id", "network", "cursor", "limit")
 	}
 	return NewPager(func(ctx context.Context, cursor *string) (Page[T], error) {
 		if optionsErr != nil {
@@ -745,6 +769,30 @@ func validateTrackingNetwork(network *TrackingNetwork) error {
 	default:
 		return &ConfigurationError{Message: "unknown tracking network: " + string(*network)}
 	}
+}
+
+func rejectReservedQuery(query url.Values, names ...string) error {
+	for _, name := range names {
+		if _, exists := query[name]; exists {
+			return &ConfigurationError{Message: "focused service call options must not set reserved query parameter: " + name}
+		}
+	}
+	return nil
+}
+
+func requireLifecycleHeader(options CallOptions, name string) error {
+	headers, err := prepareHeaders(options, "")
+	if err != nil {
+		return err
+	}
+	value := headers.Get(name)
+	if value == "" {
+		return &ConfigurationError{Message: name + " is required for this tracking-link operation"}
+	}
+	if name == "Idempotency-Key" {
+		return validateIdempotencyKey(value)
+	}
+	return validateHeaderValue(name, value)
 }
 
 // WebhooksService exposes the webhooks operation group.

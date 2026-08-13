@@ -190,6 +190,10 @@ func WithRandom(value func() float64) ClientOption {
 
 // Call executes one canonical operation.
 func (client *Client) Call(parent context.Context, operationID string, options CallOptions) (*Response, error) {
+	return client.call(parent, operationID, options, nil)
+}
+
+func (client *Client) call(parent context.Context, operationID string, options CallOptions, responseTarget any) (*Response, error) {
 	operation, ok := operationCatalog[operationID]
 	if !ok {
 		return nil, &ConfigurationError{Message: "unknown VediSMM operation: " + operationID}
@@ -280,7 +284,7 @@ func (client *Client) Call(parent context.Context, operationID string, options C
 			continue
 		}
 
-		return client.decodeResponse(httpResponse, options, secrets)
+		return client.decodeResponse(httpResponse, options, secrets, responseTarget)
 	}
 }
 
@@ -404,7 +408,7 @@ func (client *Client) buildURL(operation Operation, options CallOptions) (string
 	return result, nil
 }
 
-func (client *Client) decodeResponse(response *http.Response, options CallOptions, secrets []string) (*Response, error) {
+func (client *Client) decodeResponse(response *http.Response, options CallOptions, secrets []string, responseTarget any) (*Response, error) {
 	defer response.Body.Close()
 	requestID := response.Header.Get("Request-Id")
 	metadata := &Response{StatusCode: response.StatusCode, Headers: response.Header.Clone(), RequestID: requestID, ETag: response.Header.Get("Etag")}
@@ -441,8 +445,8 @@ func (client *Client) decodeResponse(response *http.Response, options CallOption
 		if strings.Contains(strings.ToLower(response.Header.Get("Content-Type")), "json") || contents[0] == '{' || contents[0] == '[' {
 			decoder := json.NewDecoder(bytes.NewReader(contents))
 			target := any(&metadata.Data)
-			if options.responseTarget != nil {
-				target = options.responseTarget
+			if responseTarget != nil {
+				target = responseTarget
 			} else {
 				decoder.UseNumber()
 			}
@@ -502,7 +506,6 @@ func cloneCallOptions(value CallOptions) CallOptions {
 	if value.Headers != nil {
 		result.Headers = value.Headers.Clone()
 	}
-	result.responseTarget = nil
 	return result
 }
 
@@ -529,8 +532,7 @@ func applyCallOptions(options []CallOption) (CallOptions, error) {
 
 func callTyped[T any](client *Client, ctx context.Context, operationID string, options CallOptions) (*Result[T], error) {
 	var data T
-	options.responseTarget = &data
-	response, err := client.Call(ctx, operationID, options)
+	response, err := client.call(ctx, operationID, options, &data)
 	if err != nil {
 		return nil, err
 	}
@@ -591,6 +593,18 @@ func validateToken(token string) error {
 func validateHeaderValue(name, value string) error {
 	if value == "" || strings.ContainsAny(value, "\r\n\x00\t ") {
 		return &ConfigurationError{Message: name + " must be non-empty and contain no whitespace or control characters"}
+	}
+	return nil
+}
+
+func validateIdempotencyKey(value string) error {
+	if len(value) < 8 || len(value) > 200 {
+		return &ConfigurationError{Message: "idempotency key must contain 8 through 200 printable ASCII characters without spaces"}
+	}
+	for index := 0; index < len(value); index++ {
+		if value[index] < '!' || value[index] > '~' {
+			return &ConfigurationError{Message: "idempotency key must contain 8 through 200 printable ASCII characters without spaces"}
+		}
 	}
 	return nil
 }

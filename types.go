@@ -21,7 +21,6 @@ type CallOptions struct {
 	IfMatch        string
 	Timeout        time.Duration
 	Sink           io.Writer
-	responseTarget any
 }
 
 // CallOption customizes one focused service call.

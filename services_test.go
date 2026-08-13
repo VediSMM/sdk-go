@@ -193,7 +193,9 @@ func TestTrackingLinkLifecycleTypedResponsesAndPager(t *testing.T) {
 	if _, err := sdk.TrackingLinks.Disable(ctx, 42, WithCallOptions(CallOptions{Headers: base.Headers}), WithIfMatch(`"7"`)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := sdk.TrackingLinks.Archive(ctx, 42, WithCallOptions(CallOptions{Headers: base.Headers}), WithIfMatch(`"8"`)); err != nil {
+	archiveHeaders := base.Headers.Clone()
+	archiveHeaders["if-match"] = []string{`"8"`}
+	if _, err := sdk.TrackingLinks.Archive(ctx, 42, WithCallOptions(CallOptions{Headers: archiveHeaders})); err != nil {
 		t.Fatal(err)
 	}
 
@@ -343,6 +345,78 @@ func TestTrackingRequestNetworkRejectsUnknownKeyBeforeIO(t *testing.T) {
 	var configuration *ConfigurationError
 	if !errors.As(err, &configuration) || called {
 		t.Fatalf("error = %#v, called = %v", err, called)
+	}
+}
+
+func TestTrackingLifecycleRequiresCanonicalHeadersBeforeIO(t *testing.T) {
+	called := false
+	client, err := NewClient(WithHTTPClient(&http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		called = true
+		return httpResponse(200, nil, `{"data":{}}`), nil
+	})}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sdk := NewWithClient(client)
+	cases := []struct {
+		name string
+		call func() error
+	}{
+		{"create missing Idempotency-Key", func() error {
+			_, err := sdk.TrackingLinks.Create(context.Background(), CreateTrackingLinkInput{DestinationURL: "https://example.com"})
+			return err
+		}},
+		{"create invalid Idempotency-Key", func() error {
+			_, err := sdk.TrackingLinks.Create(context.Background(), CreateTrackingLinkInput{DestinationURL: "https://example.com"}, WithIdempotencyKey("bad key"))
+			return err
+		}},
+		{"disable missing If-Match", func() error { _, err := sdk.TrackingLinks.Disable(context.Background(), 42); return err }},
+		{"archive invalid If-Match", func() error {
+			_, err := sdk.TrackingLinks.Archive(context.Background(), 42, WithIfMatch("bad\r\nvalue"))
+			return err
+		}},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			var configuration *ConfigurationError
+			if err := test.call(); !errors.As(err, &configuration) {
+				t.Fatalf("error = %#v", err)
+			}
+		})
+	}
+	if called {
+		t.Fatal("required-header validation performed I/O")
+	}
+}
+
+func TestTrackingTypedFiltersOwnCanonicalQueryKeys(t *testing.T) {
+	called := false
+	client, err := NewClient(WithHTTPClient(&http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		called = true
+		return httpResponse(200, nil, `{"data":{}}`), nil
+	})}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sdk := NewWithClient(client)
+	injected := CallOptions{Query: url.Values{
+		"network": {"future_network"}, "link_id": {"999"}, "post_id": {"888"},
+		"cursor": {"injected"}, "limit": {"100"}, "extension": {"kept"},
+	}}
+	filter := TrackingAnalyticsFilter{From: "2026-08-01", To: "2026-08-13"}
+	if _, err := sdk.TrackingAnalytics.Summary(context.Background(), filter, WithCallOptions(injected)); err == nil {
+		t.Fatal("direct analytics call accepted reserved query injection")
+	}
+	pager := sdk.TrackingAnalytics.IterateLinks(TrackingAnalyticsListFilter{TrackingAnalyticsFilter: filter}, WithCallOptions(injected))
+	if _, _, err := pager.Next(context.Background()); err == nil {
+		t.Fatal("analytics pager accepted reserved query injection")
+	}
+	linkPager := sdk.TrackingLinks.Iterate(TrackingLinkListFilter{}, WithCallOptions(CallOptions{Query: url.Values{"cursor": {"injected"}}}))
+	if _, _, err := linkPager.Next(context.Background()); err == nil {
+		t.Fatal("tracking-link pager accepted reserved query injection")
+	}
+	if called {
+		t.Fatal("reserved-query validation performed I/O")
 	}
 }
 
