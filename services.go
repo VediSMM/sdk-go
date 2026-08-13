@@ -1,27 +1,33 @@
 package vedismm
 
-import "context"
+import (
+	"context"
+	"net/url"
+	"strconv"
+)
 
 // SDK groups all user API operations into native domain services.
 type SDK struct {
-	Client         *Client
-	System         *SystemService
-	Auth           *AuthService
-	Profile        *ProfileService
-	Sessions       *SessionsService
-	Audit          *AuditService
-	PersonalTokens *PersonalTokensService
-	Preferences    *PreferencesService
-	Networks       *NetworksService
-	Connections    *ConnectionsService
-	Accounts       *AccountsService
-	Groups         *GroupsService
-	Media          *MediaService
-	Posts          *PostsService
-	Jobs           *JobsService
-	Calendar       *CalendarService
-	Analytics      *AnalyticsService
-	Webhooks       *WebhooksService
+	Client            *Client
+	System            *SystemService
+	Auth              *AuthService
+	Profile           *ProfileService
+	Sessions          *SessionsService
+	Audit             *AuditService
+	PersonalTokens    *PersonalTokensService
+	Preferences       *PreferencesService
+	Networks          *NetworksService
+	Connections       *ConnectionsService
+	Accounts          *AccountsService
+	Groups            *GroupsService
+	Media             *MediaService
+	Posts             *PostsService
+	Jobs              *JobsService
+	Calendar          *CalendarService
+	Analytics         *AnalyticsService
+	TrackingLinks     *TrackingLinksService
+	TrackingAnalytics *TrackingAnalyticsService
+	Webhooks          *WebhooksService
 }
 
 // New creates an SDK facade and its secure client.
@@ -40,47 +46,51 @@ func NewWithClient(client *Client) *SDK {
 		panic("vedismm: nil client")
 	}
 	return &SDK{
-		Client:         client,
-		System:         &SystemService{client: client},
-		Auth:           &AuthService{client: client},
-		Profile:        &ProfileService{client: client},
-		Sessions:       &SessionsService{client: client},
-		Audit:          &AuditService{client: client},
-		PersonalTokens: &PersonalTokensService{client: client},
-		Preferences:    &PreferencesService{client: client},
-		Networks:       &NetworksService{client: client},
-		Connections:    &ConnectionsService{client: client},
-		Accounts:       &AccountsService{client: client},
-		Groups:         &GroupsService{client: client},
-		Media:          &MediaService{client: client},
-		Posts:          &PostsService{client: client},
-		Jobs:           &JobsService{client: client},
-		Calendar:       &CalendarService{client: client},
-		Analytics:      &AnalyticsService{client: client},
-		Webhooks:       &WebhooksService{client: client},
+		Client:            client,
+		System:            &SystemService{client: client},
+		Auth:              &AuthService{client: client},
+		Profile:           &ProfileService{client: client},
+		Sessions:          &SessionsService{client: client},
+		Audit:             &AuditService{client: client},
+		PersonalTokens:    &PersonalTokensService{client: client},
+		Preferences:       &PreferencesService{client: client},
+		Networks:          &NetworksService{client: client},
+		Connections:       &ConnectionsService{client: client},
+		Accounts:          &AccountsService{client: client},
+		Groups:            &GroupsService{client: client},
+		Media:             &MediaService{client: client},
+		Posts:             &PostsService{client: client},
+		Jobs:              &JobsService{client: client},
+		Calendar:          &CalendarService{client: client},
+		Analytics:         &AnalyticsService{client: client},
+		TrackingLinks:     &TrackingLinksService{client: client},
+		TrackingAnalytics: &TrackingAnalyticsService{client: client},
+		Webhooks:          &WebhooksService{client: client},
 	}
 }
 
 // OperationOwnership returns a defensive copy of the service-to-operation mapping.
 func OperationOwnership() map[string][]string {
 	ownership := map[string][]string{
-		"system":         {"getOpenApi", "ping"},
-		"auth":           {"forgotPassword", "login", "logout", "logoutAll", "refresh", "register", "resendVerification", "resetPassword", "verifyEmail"},
-		"profile":        {"changePassword", "deleteMe", "getMe", "updateMe"},
-		"sessions":       {"getSession", "listSessions", "revokeSession"},
-		"audit":          {"listAuditEvents"},
-		"personalTokens": {"createPersonalToken", "getPersonalToken", "listPersonalTokens", "revokePersonalToken", "rotatePersonalToken", "updatePersonalToken"},
-		"preferences":    {"createContentTemplate", "deleteContentTemplate", "getContentTemplate", "getSignatures", "listContentTemplates", "replaceSignatures", "updateContentTemplate"},
-		"networks":       {"getNetwork", "listNetworks"},
-		"connections":    {"cancelAccountConnection", "confirmAccountConnection", "getAccountConnection", "startAccountConnection"},
-		"accounts":       {"disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
-		"groups":         {"createGroup", "deleteGroup", "getGroup", "listGroups", "replaceGroupAccounts", "updateGroup"},
-		"media":          {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
-		"posts":          {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
-		"jobs":           {"deletePostEverywhere", "getPublicationJob", "listPublicationJobs", "publishPost", "retryPostTargets"},
-		"calendar":       {"listCalendarEvents"},
-		"analytics":      {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts"},
-		"webhooks":       {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
+		"system":            {"getOpenApi", "ping"},
+		"auth":              {"forgotPassword", "login", "logout", "logoutAll", "refresh", "register", "resendVerification", "resetPassword", "verifyEmail"},
+		"profile":           {"changePassword", "deleteMe", "getMe", "updateMe"},
+		"sessions":          {"getSession", "listSessions", "revokeSession"},
+		"audit":             {"listAuditEvents"},
+		"personalTokens":    {"createPersonalToken", "getPersonalToken", "listPersonalTokens", "revokePersonalToken", "rotatePersonalToken", "updatePersonalToken"},
+		"preferences":       {"createContentTemplate", "deleteContentTemplate", "getContentTemplate", "getSignatures", "listContentTemplates", "replaceSignatures", "updateContentTemplate"},
+		"networks":          {"getNetwork", "listNetworks"},
+		"connections":       {"cancelAccountConnection", "confirmAccountConnection", "getAccountConnection", "startAccountConnection"},
+		"accounts":          {"disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
+		"groups":            {"createGroup", "deleteGroup", "getGroup", "listGroups", "replaceGroupAccounts", "updateGroup"},
+		"media":             {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
+		"posts":             {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
+		"jobs":              {"deletePostEverywhere", "getPublicationJob", "listPublicationJobs", "publishPost", "retryPostTargets"},
+		"calendar":          {"listCalendarEvents"},
+		"analytics":         {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts"},
+		"trackingLinks":     {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
+		"trackingAnalytics": {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
+		"webhooks":          {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
 	}
 	for service, operations := range ownership {
 		ownership[service] = append([]string(nil), operations...)
@@ -499,6 +509,242 @@ func (service *AnalyticsService) GetAnalyticsTimeseries(ctx context.Context, opt
 // ListAnalyticsPosts calls the listAnalyticsPosts operation.
 func (service *AnalyticsService) ListAnalyticsPosts(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "listAnalyticsPosts", options)
+}
+
+// TrackingLinksService exposes immutable tracking-link lifecycle operations.
+type TrackingLinksService struct{ client *Client }
+
+// Create creates one immutable tracking link. The destination string is passed unchanged.
+func (service *TrackingLinksService) Create(ctx context.Context, input CreateTrackingLinkInput, functionalOptions ...CallOption) (*Result[TrackingLinkResponse], error) {
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Body = input
+	return callTyped[TrackingLinkResponse](service.client, ctx, "createTrackingLink", options)
+}
+
+// List returns one server-cursor page of non-archived tracking links.
+func (service *TrackingLinksService) List(ctx context.Context, filter TrackingLinkListFilter, functionalOptions ...CallOption) (*Result[TrackingLinkListResponse], error) {
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Query = mergeTrackingLinkListFilter(options.Query, filter, filter.Cursor)
+	return callTyped[TrackingLinkListResponse](service.client, ctx, "listTrackingLinks", options)
+}
+
+// Iterate lazily follows opaque server cursors without starting goroutines.
+func (service *TrackingLinksService) Iterate(filter TrackingLinkListFilter, functionalOptions ...CallOption) *Pager[TrackingLink] {
+	options, optionsErr := applyCallOptions(functionalOptions)
+	return NewPager(func(ctx context.Context, cursor *string) (Page[TrackingLink], error) {
+		if optionsErr != nil {
+			return Page[TrackingLink]{}, optionsErr
+		}
+		pageOptions := cloneCallOptions(options)
+		pageOptions.Query = mergeTrackingLinkListFilter(pageOptions.Query, filter, cursor)
+		result, err := callTyped[TrackingLinkListResponse](service.client, ctx, "listTrackingLinks", pageOptions)
+		if err != nil {
+			return Page[TrackingLink]{}, err
+		}
+		return Page[TrackingLink]{Data: result.Data.Data, NextCursor: result.Data.Meta.NextCursor}, nil
+	}, filter.Cursor)
+}
+
+// Get returns one tenant-scoped tracking link, including archived links.
+func (service *TrackingLinksService) Get(ctx context.Context, id int64, functionalOptions ...CallOption) (*Result[TrackingLinkResponse], error) {
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Path = mergePath(options.Path, "id", strconv.FormatInt(id, 10))
+	return callTyped[TrackingLinkResponse](service.client, ctx, "getTrackingLink", options)
+}
+
+// Disable performs the one-way disable transition.
+func (service *TrackingLinksService) Disable(ctx context.Context, id int64, functionalOptions ...CallOption) (*Result[TrackingLinkResponse], error) {
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Path = mergePath(options.Path, "id", strconv.FormatInt(id, 10))
+	return callTyped[TrackingLinkResponse](service.client, ctx, "disableTrackingLink", options)
+}
+
+// Archive hides a link from lists while leaving its existing redirect active.
+func (service *TrackingLinksService) Archive(ctx context.Context, id int64, functionalOptions ...CallOption) (*Result[TrackingLinkResponse], error) {
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Path = mergePath(options.Path, "id", strconv.FormatInt(id, 10))
+	return callTyped[TrackingLinkResponse](service.client, ctx, "archiveTrackingLink", options)
+}
+
+// TrackingAnalyticsService exposes privacy-safe aggregate analytics.
+type TrackingAnalyticsService struct{ client *Client }
+
+// Summary returns aggregate click counters for the selected range.
+func (service *TrackingAnalyticsService) Summary(ctx context.Context, filter TrackingAnalyticsFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsSummaryResponse], error) {
+	return callTrackingAnalytics[TrackingAnalyticsSummaryResponse](service, ctx, "getTrackingAnalyticsSummary", filter, functionalOptions)
+}
+
+// Timeseries returns ordered UTC-day aggregate rows.
+func (service *TrackingAnalyticsService) Timeseries(ctx context.Context, filter TrackingAnalyticsFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsTimeseriesResponse], error) {
+	return callTrackingAnalytics[TrackingAnalyticsTimeseriesResponse](service, ctx, "getTrackingAnalyticsTimeseries", filter, functionalOptions)
+}
+
+// Links returns one filter-bound page grouped by link identity.
+func (service *TrackingAnalyticsService) Links(ctx context.Context, filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsLinkListResponse], error) {
+	return callTrackingAnalyticsPage[TrackingAnalyticsLinkListResponse](service, ctx, "listTrackingAnalyticsLinks", filter, functionalOptions)
+}
+
+// Posts returns one filter-bound page grouped by post target.
+func (service *TrackingAnalyticsService) Posts(ctx context.Context, filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsPostListResponse], error) {
+	return callTrackingAnalyticsPage[TrackingAnalyticsPostListResponse](service, ctx, "listTrackingAnalyticsPosts", filter, functionalOptions)
+}
+
+// Sources returns one filter-bound page of coarse attribution sources.
+func (service *TrackingAnalyticsService) Sources(ctx context.Context, filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsSourceListResponse], error) {
+	return callTrackingAnalyticsPage[TrackingAnalyticsSourceListResponse](service, ctx, "listTrackingAnalyticsSources", filter, functionalOptions)
+}
+
+// Geo returns coarse countries and privacy-thresholded GeoJSON city features.
+func (service *TrackingAnalyticsService) Geo(ctx context.Context, filter TrackingAnalyticsFilter, functionalOptions ...CallOption) (*Result[TrackingAnalyticsGeoResponse], error) {
+	return callTrackingAnalytics[TrackingAnalyticsGeoResponse](service, ctx, "getTrackingAnalyticsGeo", filter, functionalOptions)
+}
+
+// IterateLinks lazily follows link analytics cursors.
+func (service *TrackingAnalyticsService) IterateLinks(filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) *Pager[TrackingAnalyticsLinkRow] {
+	return trackingAnalyticsPager(service, "listTrackingAnalyticsLinks", filter, functionalOptions, func(response TrackingAnalyticsLinkListResponse) ([]TrackingAnalyticsLinkRow, *string) {
+		return response.Data, response.Meta.NextCursor
+	})
+}
+
+// IteratePosts lazily follows post analytics cursors.
+func (service *TrackingAnalyticsService) IteratePosts(filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) *Pager[TrackingAnalyticsPostRow] {
+	return trackingAnalyticsPager(service, "listTrackingAnalyticsPosts", filter, functionalOptions, func(response TrackingAnalyticsPostListResponse) ([]TrackingAnalyticsPostRow, *string) {
+		return response.Data, response.Meta.NextCursor
+	})
+}
+
+// IterateSources lazily follows source analytics cursors.
+func (service *TrackingAnalyticsService) IterateSources(filter TrackingAnalyticsListFilter, functionalOptions ...CallOption) *Pager[TrackingAnalyticsSourceRow] {
+	return trackingAnalyticsPager(service, "listTrackingAnalyticsSources", filter, functionalOptions, func(response TrackingAnalyticsSourceListResponse) ([]TrackingAnalyticsSourceRow, *string) {
+		return response.Data, response.Meta.NextCursor
+	})
+}
+
+func callTrackingAnalytics[T any](service *TrackingAnalyticsService, ctx context.Context, operationID string, filter TrackingAnalyticsFilter, functionalOptions []CallOption) (*Result[T], error) {
+	if err := validateTrackingNetwork(filter.Network); err != nil {
+		return nil, err
+	}
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Query = mergeTrackingFilter(options.Query, filter)
+	return callTyped[T](service.client, ctx, operationID, options)
+}
+
+func callTrackingAnalyticsPage[T any](service *TrackingAnalyticsService, ctx context.Context, operationID string, filter TrackingAnalyticsListFilter, functionalOptions []CallOption) (*Result[T], error) {
+	if err := validateTrackingNetwork(filter.Network); err != nil {
+		return nil, err
+	}
+	options, err := applyCallOptions(functionalOptions)
+	if err != nil {
+		return nil, err
+	}
+	options.Query = mergeTrackingAnalyticsListFilter(options.Query, filter, filter.Cursor)
+	return callTyped[T](service.client, ctx, operationID, options)
+}
+
+func trackingAnalyticsPager[T any, R any](service *TrackingAnalyticsService, operationID string, filter TrackingAnalyticsListFilter, functionalOptions []CallOption, unpack func(R) ([]T, *string)) *Pager[T] {
+	options, optionsErr := applyCallOptions(functionalOptions)
+	if optionsErr == nil {
+		optionsErr = validateTrackingNetwork(filter.Network)
+	}
+	return NewPager(func(ctx context.Context, cursor *string) (Page[T], error) {
+		if optionsErr != nil {
+			return Page[T]{}, optionsErr
+		}
+		pageOptions := cloneCallOptions(options)
+		pageOptions.Query = mergeTrackingAnalyticsListFilter(pageOptions.Query, filter, cursor)
+		result, err := callTyped[R](service.client, ctx, operationID, pageOptions)
+		if err != nil {
+			return Page[T]{}, err
+		}
+		data, next := unpack(result.Data)
+		return Page[T]{Data: data, NextCursor: next}, nil
+	}, filter.Cursor)
+}
+
+func mergePath(path map[string]string, name string, value string) map[string]string {
+	result := make(map[string]string, len(path)+1)
+	for key, item := range path {
+		result[key] = item
+	}
+	result[name] = value
+	return result
+}
+
+func mergeTrackingFilter(query url.Values, filter TrackingAnalyticsFilter) url.Values {
+	result := cloneURLValues(query)
+	result.Set("from", filter.From)
+	result.Set("to", filter.To)
+	if filter.LinkID != nil {
+		result.Set("link_id", strconv.FormatInt(*filter.LinkID, 10))
+	}
+	if filter.PostID != nil {
+		result.Set("post_id", strconv.FormatInt(*filter.PostID, 10))
+	}
+	if filter.Network != nil {
+		result.Set("network", string(*filter.Network))
+	}
+	return result
+}
+
+func mergeTrackingLinkListFilter(query url.Values, filter TrackingLinkListFilter, cursor *string) url.Values {
+	result := cloneURLValues(query)
+	if cursor != nil {
+		result.Set("cursor", *cursor)
+	} else {
+		result.Del("cursor")
+	}
+	if filter.Limit != nil {
+		result.Set("limit", strconv.Itoa(*filter.Limit))
+	}
+	return result
+}
+
+func mergeTrackingAnalyticsListFilter(query url.Values, filter TrackingAnalyticsListFilter, cursor *string) url.Values {
+	result := mergeTrackingFilter(query, filter.TrackingAnalyticsFilter)
+	if cursor != nil {
+		result.Set("cursor", *cursor)
+	} else {
+		result.Del("cursor")
+	}
+	if filter.Limit != nil {
+		result.Set("limit", strconv.Itoa(*filter.Limit))
+	}
+	return result
+}
+
+func validateTrackingNetwork(network *TrackingNetwork) error {
+	if network == nil {
+		return nil
+	}
+	switch *network {
+	case TrackingNetworkVK, TrackingNetworkOK, TrackingNetworkTelegram, TrackingNetworkInstagram,
+		TrackingNetworkFacebook, TrackingNetworkX, TrackingNetworkTumblr, TrackingNetworkDzen,
+		TrackingNetworkPinterest, TrackingNetworkLinkedIn, TrackingNetworkMastodon,
+		TrackingNetworkBluesky, TrackingNetworkDiscord, TrackingNetworkThreads,
+		TrackingNetworkReddit, TrackingNetworkMax, TrackingNetworkYouTube,
+		TrackingNetworkRutube, TrackingNetworkTikTok:
+		return nil
+	default:
+		return &ConfigurationError{Message: "unknown tracking network: " + string(*network)}
+	}
 }
 
 // WebhooksService exposes the webhooks operation group.

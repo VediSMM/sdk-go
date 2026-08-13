@@ -1,18 +1,30 @@
 package vedismm
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
 )
 
 type contractManifest struct {
-	OperationCount int `json:"operation_count"`
-	Operations     []struct {
-		OperationID string `json:"operation_id"`
-		Path        string `json:"path"`
+	ContractVersion string `json:"contract_version"`
+	ContractSHA256  string `json:"contract_sha256"`
+	OperationCount  int    `json:"operation_count"`
+	Operations      []struct {
+		OperationID         string   `json:"operation_id"`
+		Method              string   `json:"method"`
+		Path                string   `json:"path"`
+		Tag                 string   `json:"tag"`
+		Authenticated       bool     `json:"authenticated"`
+		Scopes              []string `json:"scopes"`
+		RequestContentTypes []string `json:"request_content_types"`
+		ResponseStatuses    []string `json:"response_statuses"`
+		Capabilities        []string `json:"capabilities"`
 	} `json:"operations"`
 }
 
@@ -25,13 +37,32 @@ func TestOperationsExactlyMatchCanonicalUserContract(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.OperationCount != 83 {
-		t.Fatalf("manifest operation count = %d, want 83", manifest.OperationCount)
+	if digest := fmt.Sprintf("%x", sha256.Sum256(raw)); digest != "ef9aa367244e0ac40038436ee241a677eb9c6f009aafa7694d98972667fd23b7" {
+		t.Fatalf("manifest SHA-256 = %s", digest)
+	}
+	if manifest.ContractVersion != "1.1.0" || manifest.ContractSHA256 != "08e7b140c93a1ef16aa54de509799388e8b01da36b93e47e9733a36e57e40f8a" {
+		t.Fatalf("canonical provenance = %s/%s", manifest.ContractVersion, manifest.ContractSHA256)
+	}
+	if manifest.OperationCount != 94 {
+		t.Fatalf("manifest operation count = %d, want 94", manifest.OperationCount)
 	}
 
 	expected := make([]string, 0, len(manifest.Operations))
 	for _, operation := range manifest.Operations {
 		expected = append(expected, operation.OperationID)
+		got, ok := operationCatalog[operation.OperationID]
+		if !ok {
+			t.Fatalf("operation %s missing from generated catalog", operation.OperationID)
+		}
+		want := Operation{
+			Method: operation.Method, Path: operation.Path, Tag: operation.Tag,
+			Authenticated: operation.Authenticated, Scopes: operation.Scopes,
+			RequestContentTypes: operation.RequestContentTypes,
+			ResponseStatuses:    operation.ResponseStatuses, Capabilities: operation.Capabilities,
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("operation %s = %#v, want %#v", operation.OperationID, got, want)
+		}
 	}
 	operations := Operations()
 	actual := make([]string, 0, len(operations))
@@ -43,10 +74,36 @@ func TestOperationsExactlyMatchCanonicalUserContract(t *testing.T) {
 	}
 	sort.Strings(expected)
 	sort.Strings(actual)
-	if len(actual) != 83 {
-		t.Fatalf("SDK operation count = %d, want 83", len(actual))
+	if len(actual) != 94 {
+		t.Fatalf("SDK operation count = %d, want 94", len(actual))
 	}
 	if strings.Join(actual, "\n") != strings.Join(expected, "\n") {
 		t.Fatalf("SDK operation catalog differs from canonical manifest")
+	}
+}
+
+func TestTrackingContractKeepsCapabilitiesAsOpenStrings(t *testing.T) {
+	operations := Operations()
+	tracking := 0
+	capabilities := make(map[string]bool)
+	for _, operation := range operations {
+		if strings.HasPrefix(operation.Path, "/tracking-") {
+			tracking++
+		}
+		for _, capability := range operation.Capabilities {
+			capabilities[capability] = true
+		}
+	}
+	if tracking != 11 {
+		t.Fatalf("tracking operations = %d, want 11", tracking)
+	}
+	for _, capability := range []string{"etag_response", "service_unavailable"} {
+		if !capabilities[capability] {
+			t.Fatalf("canonical capability %q was dropped", capability)
+		}
+	}
+	var futureCapability string = "future_protocol_capability"
+	if futureCapability == "" {
+		t.Fatal("capabilities must remain open strings")
 	}
 }

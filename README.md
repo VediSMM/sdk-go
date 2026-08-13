@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Official standard-library-first Go client for all 83 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
+Official standard-library-first Go client for all 94 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Security policy](SECURITY.md)
 
@@ -40,7 +40,25 @@ func main() {
 }
 ```
 
-The facade exposes `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics`, and `Webhooks` services.
+The facade exposes `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics`, `TrackingLinks`, `TrackingAnalytics`, and `Webhooks` services.
+
+Tracking links have a focused typed surface. Destinations remain strings and are sent unchanged; validation, shortening, and attribution belong to the API:
+
+```go
+created, err := sdk.TrackingLinks.Create(
+	context.Background(),
+	vedismm.CreateTrackingLinkInput{DestinationURL: "https://example.com/article?a=1#part"},
+	vedismm.WithIdempotencyKey("create-link-1"),
+)
+if err != nil {
+	panic(err)
+}
+_, err = sdk.TrackingLinks.Disable(
+	context.Background(), created.Data.Data.ID, vedismm.WithIfMatch(created.ETag),
+)
+```
+
+There is intentionally no destination-update method. Create a new link when the destination changes. `TrackingAnalytics` provides summary, timeseries, link, post, source, and GeoJSON views with strict request network constants and open response network strings.
 
 ## Safety defaults
 

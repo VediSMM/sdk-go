@@ -1,8 +1,8 @@
 # Go SDK API reference
 
-The facade exposes exactly the 83 user API v1 operations below. Administrative operations are intentionally absent.
+The facade exposes exactly the 94 user API v1 operations below. Administrative operations are intentionally absent.
 
-Every method has the signature `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`.
+Existing generic service methods have the signature `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. The focused tracking signatures use typed filters/results and variadic `vedismm.CallOption` values.
 
 ## `System`
 
@@ -124,6 +124,25 @@ Every method has the signature `(context.Context, vedismm.CallOptions) (*vedismm
 - `GetAnalyticsSummary` — `getAnalyticsSummary`
 - `GetAnalyticsTimeseries` — `getAnalyticsTimeseries`
 - `ListAnalyticsPosts` — `listAnalyticsPosts`
+
+## `TrackingLinks`
+
+- `Create` — `createTrackingLink`
+- `List` / `Iterate` — `listTrackingLinks`
+- `Get` — `getTrackingLink`
+- `Disable` — `disableTrackingLink`
+- `Archive` — `archiveTrackingLink`
+
+No update method is exposed: destination URLs are immutable.
+
+## `TrackingAnalytics`
+
+- `Summary` — `getTrackingAnalyticsSummary`
+- `Timeseries` — `getTrackingAnalyticsTimeseries`
+- `Links` / `IterateLinks` — `listTrackingAnalyticsLinks`
+- `Posts` / `IteratePosts` — `listTrackingAnalyticsPosts`
+- `Sources` / `IterateSources` — `listTrackingAnalyticsSources`
+- `Geo` — `getTrackingAnalyticsGeo`
 
 ## `Webhooks`
 

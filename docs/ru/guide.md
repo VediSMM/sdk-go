@@ -22,6 +22,8 @@ Base URL по умолчанию — `https://vedismm.ru/api/v1`. Пользов
 - `ContentType`, `Headers`, `IdempotencyKey` и `IfMatch` управляют protocol metadata;
 - `Sink` потоково принимает ответ и принадлежит приложению.
 
+Типизированные tracking-методы принимают functional `CallOption`. `WithIdempotencyKey` и `WithIfMatch` сочетаются с `WithCallOptions`: существующие headers, query, timeout, streams и другие transport-настройки копируются, после чего сервис добавляет только канонические path, filter или body.
+
 ## Ошибки, cancellation и повторы
 
 Используйте `errors.As` с `*APIError`, `*RateLimitError`, `*PreconditionFailedError`, `*TimeoutError`, `*CancelledError`, `*TransportError`, `*RedirectError` и `*DecodeError`. После маскирования сохраняются status, code, detail, validation errors, request ID и ограниченный `RetryAfter`.
@@ -31,6 +33,16 @@ Base URL по умолчанию — `https://vedismm.ru/api/v1`. Пользов
 ## Пагинация
 
 `Pager[T]` — pull iterator. Вызывайте `Next(ctx)`, пока `ok` не станет false. Fetcher получает только непрозрачный cursor предыдущей страницы. Пустые и циклические cursors отклоняются, goroutine не создаётся.
+
+`TrackingLinks.Iterate` и три метода `TrackingAnalytics.Iterate*` используют тот же pager. На следующих страницах сохраняются исходные limit, диапазон дат, IDs, network и call options; заменяется только непрозрачный cursor.
+
+## Трекинговые ссылки и аналитика
+
+`TrackingLinks` предоставляет `Create`, `List`, `Iterate`, `Get`, `Disable` и `Archive`. При создании `CreateTrackingLinkInput.DestinationURL` передаётся в JSON без изменений и поддерживает `WithIdempotencyKey`. Disable/archive поддерживают `WithIfMatch` и возвращают новый ETag. Изменения destination нет, потому что ссылка неизменяема.
+
+`TrackingAnalytics` предоставляет `Summary`, `Timeseries`, `Links`, `Posts`, `Sources` и `Geo`, а также pagers для трёх списков. В request используются константы `TrackingNetwork*`; неизвестный network отклоняется до I/O. В response network остаётся обычной строкой, чтобы новый серверный ключ продолжал декодироваться. Nullable timestamps, IDs, title, filters и cursors представлены pointers. GeoJSON coordinates и feature collections представлены JSON-срезами.
+
+В post create/update помещайте `TrackingSettings` внутрь `PostTrackingRequestOptions`. Оба bool передаются явно и имеют стандартное Go-значение `false`; SDK не добавляет tracking options и не переписывает URL публикации.
 
 ## Конкурентные изменения
 

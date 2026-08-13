@@ -1,8 +1,8 @@
 # Справочник методов Go SDK
 
-Фасад предоставляет ровно 83 операции пользовательского API v1. Административных методов намеренно нет.
+Фасад предоставляет ровно 94 операции пользовательского API v1. Административных методов намеренно нет.
 
-Каждый метод имеет сигнатуру `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`.
+Существующие generic-методы имеют сигнатуру `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. Типизированные tracking-методы используют filters/results и variadic `vedismm.CallOption`.
 
 ## `System`
 
@@ -124,6 +124,25 @@
 - `GetAnalyticsSummary` — `getAnalyticsSummary`
 - `GetAnalyticsTimeseries` — `getAnalyticsTimeseries`
 - `ListAnalyticsPosts` — `listAnalyticsPosts`
+
+## `TrackingLinks`
+
+- `Create` — `createTrackingLink`
+- `List` / `Iterate` — `listTrackingLinks`
+- `Get` — `getTrackingLink`
+- `Disable` — `disableTrackingLink`
+- `Archive` — `archiveTrackingLink`
+
+Update-метода нет: destination URL неизменяем.
+
+## `TrackingAnalytics`
+
+- `Summary` — `getTrackingAnalyticsSummary`
+- `Timeseries` — `getTrackingAnalyticsTimeseries`
+- `Links` / `IterateLinks` — `listTrackingAnalyticsLinks`
+- `Posts` / `IteratePosts` — `listTrackingAnalyticsPosts`
+- `Sources` / `IterateSources` — `listTrackingAnalyticsSources`
+- `Geo` — `getTrackingAnalyticsGeo`
 
 ## `Webhooks`
 

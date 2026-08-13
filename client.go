@@ -440,8 +440,13 @@ func (client *Client) decodeResponse(response *http.Response, options CallOption
 		}
 		if strings.Contains(strings.ToLower(response.Header.Get("Content-Type")), "json") || contents[0] == '{' || contents[0] == '[' {
 			decoder := json.NewDecoder(bytes.NewReader(contents))
-			decoder.UseNumber()
-			if err := decoder.Decode(&metadata.Data); err != nil {
+			target := any(&metadata.Data)
+			if options.responseTarget != nil {
+				target = options.responseTarget
+			} else {
+				decoder.UseNumber()
+			}
+			if err := decoder.Decode(target); err != nil {
 				return nil, &DecodeError{Message: "VediSMM API returned invalid JSON", RequestID: requestID, Cause: err}
 			}
 			return metadata, nil
@@ -481,6 +486,61 @@ func (client *Client) decodeResponse(response *http.Response, options CallOption
 		return nil, &PreconditionFailedError{APIError: apiError}
 	}
 	return nil, apiError
+}
+
+func cloneCallOptions(value CallOptions) CallOptions {
+	result := value
+	if value.Path != nil {
+		result.Path = make(map[string]string, len(value.Path))
+		for name, item := range value.Path {
+			result.Path[name] = item
+		}
+	}
+	if value.Query != nil {
+		result.Query = cloneURLValues(value.Query)
+	}
+	if value.Headers != nil {
+		result.Headers = value.Headers.Clone()
+	}
+	result.responseTarget = nil
+	return result
+}
+
+func cloneURLValues(value url.Values) url.Values {
+	result := make(url.Values, len(value))
+	for name, items := range value {
+		result[name] = append([]string(nil), items...)
+	}
+	return result
+}
+
+func applyCallOptions(options []CallOption) (CallOptions, error) {
+	result := CallOptions{}
+	for _, option := range options {
+		if option == nil {
+			return CallOptions{}, &ConfigurationError{Message: "call option must not be nil"}
+		}
+		if err := option(&result); err != nil {
+			return CallOptions{}, err
+		}
+	}
+	return result, nil
+}
+
+func callTyped[T any](client *Client, ctx context.Context, operationID string, options CallOptions) (*Result[T], error) {
+	var data T
+	options.responseTarget = &data
+	response, err := client.Call(ctx, operationID, options)
+	if err != nil {
+		return nil, err
+	}
+	return &Result[T]{
+		Data:       data,
+		StatusCode: response.StatusCode,
+		Headers:    response.Headers,
+		RequestID:  response.RequestID,
+		ETag:       response.ETag,
+	}, nil
 }
 
 func (client *Client) sleep(ctx context.Context, attempt int, retryAfter time.Duration) error {

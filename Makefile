@@ -1,4 +1,10 @@
-.PHONY: fmt-check test race vet staticcheck docs-check secrets-check quality artifact
+.PHONY: operations-sync operations-check fmt-check test race vet staticcheck docs-check secrets-check quality artifact
+
+operations-sync:
+	go run ./internal/cmd/syncoperations
+
+operations-check:
+	go run ./internal/cmd/syncoperations --check
 
 fmt-check:
 	test -z "$$(gofmt -l .)"
@@ -21,7 +27,7 @@ docs-check:
 secrets-check:
 	go run ./internal/cmd/checksecrets
 
-quality: fmt-check vet race docs-check secrets-check
+quality: operations-check fmt-check vet race docs-check secrets-check
 	go mod verify
 
 artifact:

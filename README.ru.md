@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Официальный Go-клиент на стандартной библиотеке для всех 83 операций пользовательского API VediSMM v1. Административного API в модуле нет.
+Официальный Go-клиент на стандартной библиотеке для всех 94 операций пользовательского API VediSMM v1. Административного API в модуле нет.
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Политика безопасности](SECURITY.md)
 
@@ -28,7 +28,25 @@ if err != nil {
 fmt.Printf("%v\n", response.Data)
 ```
 
-Фасад предоставляет сервисы `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics` и `Webhooks`.
+Фасад предоставляет сервисы `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics`, `TrackingLinks`, `TrackingAnalytics` и `Webhooks`.
+
+Для трекинговых ссылок есть отдельный типизированный интерфейс. Destination остаётся строкой и отправляется без изменений; проверка, сокращение и атрибуция выполняются API:
+
+```go
+created, err := sdk.TrackingLinks.Create(
+	context.Background(),
+	vedismm.CreateTrackingLinkInput{DestinationURL: "https://example.com/article?a=1#part"},
+	vedismm.WithIdempotencyKey("create-link-1"),
+)
+if err != nil {
+	panic(err)
+}
+_, err = sdk.TrackingLinks.Disable(
+	context.Background(), created.Data.Data.ID, vedismm.WithIfMatch(created.ETag),
+)
+```
+
+Метода изменения destination намеренно нет: для другого адреса создайте новую ссылку. `TrackingAnalytics` предоставляет summary, timeseries, link, post, source и GeoJSON с закрытыми константами network в запросах и открытыми строками network в ответах.
 
 ## Безопасные настройки по умолчанию
 

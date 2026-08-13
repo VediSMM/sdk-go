@@ -25,6 +25,8 @@ Named service methods take `context.Context` first and `CallOptions` second:
 
 The generic `Client.Call` remains available for infrastructure code, but application code should prefer domain services.
 
+Focused tracking methods take functional `CallOption` values. `WithIdempotencyKey` and `WithIfMatch` compose with `WithCallOptions`, which defensively copies existing headers, query values, timeouts, streams, and other transport options before the service adds its canonical path, filter, or body.
+
 ## Errors, cancellation, and retries
 
 Use `errors.As` with `*APIError`, `*RateLimitError`, `*PreconditionFailedError`, `*TimeoutError`, `*CancelledError`, `*TransportError`, `*RedirectError`, and `*DecodeError`. API errors preserve status, code, detail, validation errors, request ID, and a capped `RetryAfter` duration after redaction.
@@ -34,6 +36,16 @@ One context deadline covers all attempts. The default budget is two additional a
 ## Pagination
 
 `Pager[T]` is a pull iterator: call `Next(ctx)` until `ok` is false. The fetcher receives only the opaque cursor returned by the previous page. The pager copies cursor values, rejects empty/cyclic cursors, and creates no goroutine.
+
+`TrackingLinks.Iterate` and the three `TrackingAnalytics.Iterate*` methods use the same pager. They retain the initial limit, analytics date range, IDs, network, and call options while replacing only the opaque cursor on later pages.
+
+## Tracking links and analytics
+
+`TrackingLinks` exposes `Create`, `List`, `Iterate`, `Get`, `Disable`, and `Archive`. Creation passes `CreateTrackingLinkInput.DestinationURL` byte-for-byte as JSON and supports `WithIdempotencyKey`. Disable/archive support `WithIfMatch`; both return a new ETag. Destination updates do not exist because links are immutable.
+
+`TrackingAnalytics` exposes `Summary`, `Timeseries`, `Links`, `Posts`, `Sources`, and `Geo`, plus pagers for the three list views. Request networks use the `TrackingNetwork*` constants and unknown request keys fail before I/O. Response networks are plain strings so a newly enabled server network remains decodable. Nullable timestamps, IDs, titles, filters, and cursors use pointers. GeoJSON coordinates and feature collections use JSON slices.
+
+For post create/update bodies, nest `TrackingSettings` in `PostTrackingRequestOptions`. Both booleans are explicit and default to Go's `false`; the SDK never injects tracking options and never rewrites post URLs.
 
 ## Optimistic concurrency
 

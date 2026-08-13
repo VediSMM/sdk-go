@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The project follows Semantic Versioning.
 
+## [Unreleased]
+
+- Added typed immutable tracking-link create/list/get/disable/archive services and cursor iteration; destination update remains intentionally absent.
+- Added all six tracking-analytics endpoints, typed nullable aggregates, strict request networks, open response networks, and local GeoJSON list models.
+- Added composable functional call options for idempotency and conditional mutations without dropping existing transport options.
+- Added canonical post `TrackingSettings` without client-side URL rewriting or injected defaults.
+- Synchronized the generated catalog with API contract 1.1.0: 94 operations, including generic ETag and service-unavailable capabilities.
+
 ## [0.1.1] - 2026-07-20
 
 - Authenticated calls now send the same in-memory credential through both `Authorization: Bearer` and the API's `X-API-Token` proxy fallback.
