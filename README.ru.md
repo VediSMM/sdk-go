@@ -11,7 +11,7 @@
 ## Установка
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.1.1
+go get github.com/VediSMM/sdk-go@v0.2.0
 ```
 
 ## Быстрый старт

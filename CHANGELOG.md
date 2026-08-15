@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.2.0] - 2026-08-15
 
 - Added typed immutable tracking-link create/list/get/disable/archive services and cursor iteration; destination update remains intentionally absent.
 - Added all six tracking-analytics endpoints, typed nullable aggregates, strict request networks, open response networks, and local GeoJSON list models.
