@@ -1,6 +1,6 @@
 # Go SDK API reference
 
-The facade exposes exactly the 94 user API v1 operations below. Administrative operations are intentionally absent.
+The facade exposes exactly the 108 user API v1 operations below. Administrative operations are intentionally absent.
 
 Existing generic service methods have the signature `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. The focused tracking signatures use typed filters/results and variadic `vedismm.CallOption` values.
 
@@ -107,6 +107,7 @@ Existing generic service methods have the signature `(context.Context, vedismm.C
 
 ## `Jobs`
 
+- `RecoverPostTarget` — `recoverPostTarget`
 - `DeletePostEverywhere` — `deletePostEverywhere`
 - `GetPublicationJob` — `getPublicationJob`
 - `ListPublicationJobs` — `listPublicationJobs`
@@ -115,6 +116,9 @@ Existing generic service methods have the signature `(context.Context, vedismm.C
 
 ## `Calendar`
 
+- `CommitCalendarImport` — `commitCalendarImport`
+- `GetCalendarReadiness` — `getCalendarReadiness`
+- `PreviewCalendarImport` — `previewCalendarImport`
 - `ListCalendarEvents` — `listCalendarEvents`
 
 ## `Analytics`
@@ -156,3 +160,19 @@ No update method is exposed: destination URLs are immutable.
 - `RotateWebhookSecret` — `rotateWebhookSecret`
 - `TestWebhook` — `testWebhook`
 - `UpdateWebhook` — `updateWebhook`
+
+## `Projects`
+
+- `ArchiveProject` — `archiveProject`
+- `AttachProjectAsset` — `attachProjectAsset`
+- `CreateProject` — `createProject`
+- `GetProject` — `getProject`
+- `ListProjects` — `listProjects`
+- `UpdateProject` — `updateProject`
+
+## `PluginPublications`
+
+- `CreatePluginPublicationDraft` — `createPluginPublicationDraft`
+- `PreflightPluginPublication` — `preflightPluginPublication`
+- `PublishPluginPublication` — `publishPluginPublication`
+- `SchedulePluginPublication` — `schedulePluginPublication`

@@ -62,3 +62,19 @@ Use `RawBody` for a single upload attempt or `BodyFactory` when a safe retry can
 ## Webhooks
 
 `VerifyWebhook` accepts the original body bytes, signed timestamp, and `v1=<64 lowercase hex>` signature. It uses HMAC-SHA256 and `hmac.Equal`, enforces a tolerance window, and can atomically claim an event ID through `ReplayStore`. `MemoryReplayStore` is concurrency-safe; distributed deployments should implement the interface with a unique database insert or `SET NX`.
+
+
+## Calendar readiness, CSV import, and publishing recovery
+
+| Operation | SDK |
+| --- | --- |
+| Readiness | `sdk.Calendar.GetCalendarReadiness` |
+| Preview import | `sdk.Calendar.PreviewCalendarImport` |
+| Commit import | `sdk.Calendar.CommitCalendarImport` |
+| Recover copy | `sdk.Jobs.RecoverPostTarget` |
+
+Fetch calendar readiness for the next seven days to see affected posts and the recommended reconnect action for each account. Look at the per-target status and recovery information when a post has multiple destinations. Successful and uncertain targets are excluded from the recovery workflow.
+
+For CSV import, upload image files to private media first and supply a filename-to-media-ID map together with the CSV text. Inspect the preview rows and resolve blocking errors. To schedule the reviewed batch, submit the same input plus `preview_hash` and a fresh `Idempotency-Key`. A changed preview must be reviewed again. Save the key to replay the same submission after a network interruption.
+
+Use the account connection workflow for authorized reconnection. Once repaired, submit the exact skipped `target_id` to the recovery operation. Include the optional post `version` to detect a stale selection. To recover at a later time, provide a future RFC 3339 `scheduled_at`. Check the returned publication job before treating delivery as complete. See the [REST documentation](https://vedismm.ru/docs/api).

@@ -1,6 +1,6 @@
 # Справочник методов Go SDK
 
-Фасад предоставляет ровно 94 операции пользовательского API v1. Административных методов намеренно нет.
+Фасад предоставляет ровно 108 операции пользовательского API v1. Административных методов намеренно нет.
 
 Существующие generic-методы имеют сигнатуру `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. Типизированные tracking-методы используют filters/results и variadic `vedismm.CallOption`.
 
@@ -107,6 +107,7 @@
 
 ## `Jobs`
 
+- `RecoverPostTarget` — `recoverPostTarget`
 - `DeletePostEverywhere` — `deletePostEverywhere`
 - `GetPublicationJob` — `getPublicationJob`
 - `ListPublicationJobs` — `listPublicationJobs`
@@ -115,6 +116,9 @@
 
 ## `Calendar`
 
+- `CommitCalendarImport` — `commitCalendarImport`
+- `GetCalendarReadiness` — `getCalendarReadiness`
+- `PreviewCalendarImport` — `previewCalendarImport`
 - `ListCalendarEvents` — `listCalendarEvents`
 
 ## `Analytics`
@@ -156,3 +160,19 @@ Update-метода нет: destination URL неизменяем.
 - `RotateWebhookSecret` — `rotateWebhookSecret`
 - `TestWebhook` — `testWebhook`
 - `UpdateWebhook` — `updateWebhook`
+
+## `Projects`
+
+- `ArchiveProject` — `archiveProject`
+- `AttachProjectAsset` — `attachProjectAsset`
+- `CreateProject` — `createProject`
+- `GetProject` — `getProject`
+- `ListProjects` — `listProjects`
+- `UpdateProject` — `updateProject`
+
+## `PluginPublications`
+
+- `CreatePluginPublicationDraft` — `createPluginPublicationDraft`
+- `PreflightPluginPublication` — `preflightPluginPublication`
+- `PublishPluginPublication` — `publishPluginPublication`
+- `SchedulePluginPublication` — `schedulePluginPublication`

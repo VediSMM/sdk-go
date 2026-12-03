@@ -8,26 +8,28 @@ import (
 
 // SDK groups all user API operations into native domain services.
 type SDK struct {
-	Client            *Client
-	System            *SystemService
-	Auth              *AuthService
-	Profile           *ProfileService
-	Sessions          *SessionsService
-	Audit             *AuditService
-	PersonalTokens    *PersonalTokensService
-	Preferences       *PreferencesService
-	Networks          *NetworksService
-	Connections       *ConnectionsService
-	Accounts          *AccountsService
-	Groups            *GroupsService
-	Media             *MediaService
-	Posts             *PostsService
-	Jobs              *JobsService
-	Calendar          *CalendarService
-	Analytics         *AnalyticsService
-	TrackingLinks     *TrackingLinksService
-	TrackingAnalytics *TrackingAnalyticsService
-	Webhooks          *WebhooksService
+	Client             *Client
+	System             *SystemService
+	Auth               *AuthService
+	Profile            *ProfileService
+	Sessions           *SessionsService
+	Audit              *AuditService
+	PersonalTokens     *PersonalTokensService
+	Preferences        *PreferencesService
+	Networks           *NetworksService
+	Connections        *ConnectionsService
+	Accounts           *AccountsService
+	Groups             *GroupsService
+	Media              *MediaService
+	Posts              *PostsService
+	Jobs               *JobsService
+	Calendar           *CalendarService
+	Projects           *ProjectsService
+	PluginPublications *PluginPublicationsService
+	Analytics          *AnalyticsService
+	TrackingLinks      *TrackingLinksService
+	TrackingAnalytics  *TrackingAnalyticsService
+	Webhooks           *WebhooksService
 }
 
 // New creates an SDK facade and its secure client.
@@ -46,51 +48,55 @@ func NewWithClient(client *Client) *SDK {
 		panic("vedismm: nil client")
 	}
 	return &SDK{
-		Client:            client,
-		System:            &SystemService{client: client},
-		Auth:              &AuthService{client: client},
-		Profile:           &ProfileService{client: client},
-		Sessions:          &SessionsService{client: client},
-		Audit:             &AuditService{client: client},
-		PersonalTokens:    &PersonalTokensService{client: client},
-		Preferences:       &PreferencesService{client: client},
-		Networks:          &NetworksService{client: client},
-		Connections:       &ConnectionsService{client: client},
-		Accounts:          &AccountsService{client: client},
-		Groups:            &GroupsService{client: client},
-		Media:             &MediaService{client: client},
-		Posts:             &PostsService{client: client},
-		Jobs:              &JobsService{client: client},
-		Calendar:          &CalendarService{client: client},
-		Analytics:         &AnalyticsService{client: client},
-		TrackingLinks:     &TrackingLinksService{client: client},
-		TrackingAnalytics: &TrackingAnalyticsService{client: client},
-		Webhooks:          &WebhooksService{client: client},
+		Client:             client,
+		System:             &SystemService{client: client},
+		Auth:               &AuthService{client: client},
+		Profile:            &ProfileService{client: client},
+		Sessions:           &SessionsService{client: client},
+		Audit:              &AuditService{client: client},
+		PersonalTokens:     &PersonalTokensService{client: client},
+		Preferences:        &PreferencesService{client: client},
+		Networks:           &NetworksService{client: client},
+		Connections:        &ConnectionsService{client: client},
+		Accounts:           &AccountsService{client: client},
+		Groups:             &GroupsService{client: client},
+		Media:              &MediaService{client: client},
+		Posts:              &PostsService{client: client},
+		Jobs:               &JobsService{client: client},
+		Calendar:           &CalendarService{client: client},
+		Projects:           &ProjectsService{client: client},
+		PluginPublications: &PluginPublicationsService{client: client},
+		Analytics:          &AnalyticsService{client: client},
+		TrackingLinks:      &TrackingLinksService{client: client},
+		TrackingAnalytics:  &TrackingAnalyticsService{client: client},
+		Webhooks:           &WebhooksService{client: client},
 	}
 }
 
 // OperationOwnership returns a defensive copy of the service-to-operation mapping.
 func OperationOwnership() map[string][]string {
 	ownership := map[string][]string{
-		"system":            {"getOpenApi", "ping"},
-		"auth":              {"forgotPassword", "login", "logout", "logoutAll", "refresh", "register", "resendVerification", "resetPassword", "verifyEmail"},
-		"profile":           {"changePassword", "deleteMe", "getMe", "updateMe"},
-		"sessions":          {"getSession", "listSessions", "revokeSession"},
-		"audit":             {"listAuditEvents"},
-		"personalTokens":    {"createPersonalToken", "getPersonalToken", "listPersonalTokens", "revokePersonalToken", "rotatePersonalToken", "updatePersonalToken"},
-		"preferences":       {"createContentTemplate", "deleteContentTemplate", "getContentTemplate", "getSignatures", "listContentTemplates", "replaceSignatures", "updateContentTemplate"},
-		"networks":          {"getNetwork", "listNetworks"},
-		"connections":       {"cancelAccountConnection", "confirmAccountConnection", "getAccountConnection", "startAccountConnection"},
-		"accounts":          {"disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
-		"groups":            {"createGroup", "deleteGroup", "getGroup", "listGroups", "replaceGroupAccounts", "updateGroup"},
-		"media":             {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
-		"posts":             {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
-		"jobs":              {"deletePostEverywhere", "getPublicationJob", "listPublicationJobs", "publishPost", "retryPostTargets"},
-		"calendar":          {"listCalendarEvents"},
-		"analytics":         {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts"},
-		"trackingLinks":     {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
-		"trackingAnalytics": {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
-		"webhooks":          {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
+		"system":             {"getOpenApi", "ping"},
+		"auth":               {"forgotPassword", "login", "logout", "logoutAll", "refresh", "register", "resendVerification", "resetPassword", "verifyEmail"},
+		"profile":            {"changePassword", "deleteMe", "getMe", "updateMe"},
+		"sessions":           {"getSession", "listSessions", "revokeSession"},
+		"audit":              {"listAuditEvents"},
+		"personalTokens":     {"createPersonalToken", "getPersonalToken", "listPersonalTokens", "revokePersonalToken", "rotatePersonalToken", "updatePersonalToken"},
+		"preferences":        {"createContentTemplate", "deleteContentTemplate", "getContentTemplate", "getSignatures", "listContentTemplates", "replaceSignatures", "updateContentTemplate"},
+		"networks":           {"getNetwork", "listNetworks"},
+		"connections":        {"cancelAccountConnection", "confirmAccountConnection", "getAccountConnection", "startAccountConnection"},
+		"accounts":           {"disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
+		"groups":             {"createGroup", "deleteGroup", "getGroup", "listGroups", "replaceGroupAccounts", "updateGroup"},
+		"media":              {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
+		"posts":              {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
+		"jobs":               {"deletePostEverywhere", "getPublicationJob", "listPublicationJobs", "publishPost", "recoverPostTarget", "retryPostTargets"},
+		"calendar":           {"listCalendarEvents", "commitCalendarImport", "getCalendarReadiness", "previewCalendarImport"},
+		"projects":           {"archiveProject", "attachProjectAsset", "createProject", "getProject", "listProjects", "updateProject"},
+		"pluginPublications": {"createPluginPublicationDraft", "preflightPluginPublication", "publishPluginPublication", "schedulePluginPublication"},
+		"analytics":          {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts"},
+		"trackingLinks":      {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
+		"trackingAnalytics":  {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
+		"webhooks":           {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
 	}
 	for service, operations := range ownership {
 		ownership[service] = append([]string(nil), operations...)
@@ -846,4 +852,80 @@ func (service *WebhooksService) TestWebhook(ctx context.Context, options CallOpt
 // UpdateWebhook calls the updateWebhook operation.
 func (service *WebhooksService) UpdateWebhook(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "updateWebhook", options)
+}
+
+// CommitCalendarImport calls the commitCalendarImport operation.
+func (service *CalendarService) CommitCalendarImport(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "commitCalendarImport", options)
+}
+
+// GetCalendarReadiness calls the getCalendarReadiness operation.
+func (service *CalendarService) GetCalendarReadiness(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getCalendarReadiness", options)
+}
+
+// PreviewCalendarImport calls the previewCalendarImport operation.
+func (service *CalendarService) PreviewCalendarImport(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "previewCalendarImport", options)
+}
+
+// RecoverPostTarget calls the recoverPostTarget operation.
+func (service *JobsService) RecoverPostTarget(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "recoverPostTarget", options)
+}
+
+// ProjectsService exposes the projects operation group.
+type ProjectsService struct{ client *Client }
+
+// ArchiveProject calls the archiveProject operation.
+func (service *ProjectsService) ArchiveProject(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "archiveProject", options)
+}
+
+// AttachProjectAsset calls the attachProjectAsset operation.
+func (service *ProjectsService) AttachProjectAsset(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "attachProjectAsset", options)
+}
+
+// CreateProject calls the createProject operation.
+func (service *ProjectsService) CreateProject(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "createProject", options)
+}
+
+// GetProject calls the getProject operation.
+func (service *ProjectsService) GetProject(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getProject", options)
+}
+
+// ListProjects calls the listProjects operation.
+func (service *ProjectsService) ListProjects(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "listProjects", options)
+}
+
+// UpdateProject calls the updateProject operation.
+func (service *ProjectsService) UpdateProject(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "updateProject", options)
+}
+
+// PluginPublicationsService exposes the plugin publications operation group.
+type PluginPublicationsService struct{ client *Client }
+
+// CreatePluginPublicationDraft calls the createPluginPublicationDraft operation.
+func (service *PluginPublicationsService) CreatePluginPublicationDraft(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "createPluginPublicationDraft", options)
+}
+
+// PreflightPluginPublication calls the preflightPluginPublication operation.
+func (service *PluginPublicationsService) PreflightPluginPublication(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "preflightPluginPublication", options)
+}
+
+// PublishPluginPublication calls the publishPluginPublication operation.
+func (service *PluginPublicationsService) PublishPluginPublication(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "publishPluginPublication", options)
+}
+
+// SchedulePluginPublication calls the schedulePluginPublication operation.
+func (service *PluginPublicationsService) SchedulePluginPublication(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "schedulePluginPublication", options)
 }

@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Official standard-library-first Go client for all 94 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
+Official standard-library-first Go client for all 108 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Security policy](SECURITY.md)
 
@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 94 operations of the VediSMM u
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.2.0
+go get github.com/VediSMM/sdk-go@v0.3.0
 ```
 
 ## Quick start

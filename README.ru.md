@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Официальный Go-клиент на стандартной библиотеке для всех 94 операций пользовательского API VediSMM v1. Административного API в модуле нет.
+Официальный Go-клиент на стандартной библиотеке для всех 108 операций пользовательского API VediSMM v1. Административного API в модуле нет.
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Политика безопасности](SECURITY.md)
 
@@ -11,7 +11,7 @@
 ## Установка
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.2.0
+go get github.com/VediSMM/sdk-go@v0.3.0
 ```
 
 ## Быстрый старт
