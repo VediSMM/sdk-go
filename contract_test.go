@@ -37,10 +37,10 @@ func TestOperationsExactlyMatchCanonicalUserContract(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if digest := fmt.Sprintf("%x", sha256.Sum256(raw)); digest != "9a21eb4eba34f7b87f80879b647e8ef8e4def1206548867ead0e58457bcd51e7" {
+	if digest := fmt.Sprintf("%x", sha256.Sum256(raw)); digest != "54ac5e19b7b06d5811e8d63bd66a34aa34b46b7228248acdc111fe922883ddce" {
 		t.Fatalf("manifest SHA-256 = %s", digest)
 	}
-	if manifest.ContractVersion != "1.5.0" || manifest.ContractSHA256 != "c058b133b3ce1176c383038729c818d482610b80ac715b209cd5571176b24b53" {
+	if manifest.ContractVersion != "1.6.0" || manifest.ContractSHA256 != "d3e44415ce57e5ac2155410eacabb6e37f3bb5cfb629c693664814d357265fad" {
 		t.Fatalf("canonical provenance = %s/%s", manifest.ContractVersion, manifest.ContractSHA256)
 	}
 	if manifest.OperationCount != 108 {
