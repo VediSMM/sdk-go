@@ -34,13 +34,13 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 	}
 	services := map[string]any{
 		"system": sdk.System, "auth": sdk.Auth, "profile": sdk.Profile, "sessions": sdk.Sessions,
-		"audit": sdk.Audit, "personalTokens": sdk.PersonalTokens, "preferences": sdk.Preferences,
+		"agency": sdk.Agency, "audit": sdk.Audit, "personalTokens": sdk.PersonalTokens, "preferences": sdk.Preferences,
 		"networks": sdk.Networks, "connections": sdk.Connections, "accounts": sdk.Accounts,
 		"groups": sdk.Groups, "media": sdk.Media, "posts": sdk.Posts, "jobs": sdk.Jobs,
 		"calendar": sdk.Calendar, "projects": sdk.Projects, "pluginPublications": sdk.PluginPublications, "analytics": sdk.Analytics, "webhooks": sdk.Webhooks,
 		"trackingLinks": sdk.TrackingLinks, "trackingAnalytics": sdk.TrackingAnalytics,
 	}
-	actual := make([]string, 0, 108)
+	actual := make([]string, 0, 112)
 	seen := make(map[string]string)
 	for service, operations := range OperationOwnership() {
 		value, ok := services[service]
@@ -62,8 +62,8 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 	}
 	sort.Strings(expected)
 	sort.Strings(actual)
-	if len(actual) != 108 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
-		t.Fatalf("service coverage differs from canonical 108 operations")
+	if len(actual) != 112 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
+		t.Fatalf("service coverage differs from canonical 112 operations")
 	}
 }
 
