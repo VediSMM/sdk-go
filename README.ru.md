@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Официальный Go-клиент на стандартной библиотеке для всех 108 операций пользовательского API VediSMM v1. Административного API в модуле нет.
+Официальный Go-клиент на стандартной библиотеке для всех 112 операций пользовательского API VediSMM v1. Административного API в модуле нет.
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Политика безопасности](SECURITY.md)
 
@@ -11,7 +11,7 @@
 ## Установка
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.4.0
+go get github.com/VediSMM/sdk-go@v0.5.0
 ```
 
 ## Быстрый старт
@@ -67,3 +67,7 @@ _, err = sdk.TrackingLinks.Disable(
 Чтобы сохранить исходные байты и метаданные в медиатеке ВедиSMM, укажите текстовое поле `preserve_original=true` в multipart-запросе.
 
 Запишите текстовое поле через `multipart.Writer.WriteField` перед закрытием тела запроса.
+
+## Агентские клиенты
+
+Операции `listAgencyClients`, `inviteAgencyClient` и `revokeAgencyClient` входят в сервис агентства и работают с `agency:read` / `agency:write`. Клиент подтверждает приглашение в веб-кабинете.

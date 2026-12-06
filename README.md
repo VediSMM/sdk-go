@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Official standard-library-first Go client for all 108 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
+Official standard-library-first Go client for all 112 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Security policy](SECURITY.md)
 
@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 108 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.4.0
+go get github.com/VediSMM/sdk-go@v0.5.0
 ```
 
 ## Quick start
@@ -79,3 +79,7 @@ Upload JPEG or PNG images with the media upload operation. Pass up to ten media 
 To retain original bytes and metadata in VediSMM storage, set the text multipart field `preserve_original` to `true`.
 
 Write the text field with `multipart.Writer.WriteField` before closing the request body.
+
+## Agency clients
+
+The agency service exposes `listAgencyClients`, `inviteAgencyClient` and `revokeAgencyClient` using `agency:read` / `agency:write`. Clients confirm invitations in the web dashboard.

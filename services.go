@@ -13,6 +13,7 @@ type SDK struct {
 	Auth               *AuthService
 	Profile            *ProfileService
 	Sessions           *SessionsService
+	Agency             *AgencyService
 	Audit              *AuditService
 	PersonalTokens     *PersonalTokensService
 	Preferences        *PreferencesService
@@ -53,6 +54,7 @@ func NewWithClient(client *Client) *SDK {
 		Auth:               &AuthService{client: client},
 		Profile:            &ProfileService{client: client},
 		Sessions:           &SessionsService{client: client},
+		Agency:             &AgencyService{client: client},
 		Audit:              &AuditService{client: client},
 		PersonalTokens:     &PersonalTokensService{client: client},
 		Preferences:        &PreferencesService{client: client},
@@ -80,12 +82,13 @@ func OperationOwnership() map[string][]string {
 		"auth":               {"forgotPassword", "login", "logout", "logoutAll", "refresh", "register", "resendVerification", "resetPassword", "verifyEmail"},
 		"profile":            {"changePassword", "deleteMe", "getMe", "updateMe"},
 		"sessions":           {"getSession", "listSessions", "revokeSession"},
+		"agency":             {"listAgencyClients", "inviteAgencyClient", "revokeAgencyClient"},
 		"audit":              {"listAuditEvents"},
 		"personalTokens":     {"createPersonalToken", "getPersonalToken", "listPersonalTokens", "revokePersonalToken", "rotatePersonalToken", "updatePersonalToken"},
 		"preferences":        {"createContentTemplate", "deleteContentTemplate", "getContentTemplate", "getSignatures", "listContentTemplates", "replaceSignatures", "updateContentTemplate"},
 		"networks":           {"getNetwork", "listNetworks"},
 		"connections":        {"cancelAccountConnection", "confirmAccountConnection", "getAccountConnection", "startAccountConnection"},
-		"accounts":           {"disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
+		"accounts":           {"checkCommentAttachmentCapabilities", "disconnectAccount", "getAccount", "listAccounts", "verifyAccount"},
 		"groups":             {"createGroup", "deleteGroup", "getGroup", "listGroups", "replaceGroupAccounts", "updateGroup"},
 		"media":              {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
 		"posts":              {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
@@ -206,6 +209,24 @@ func (service *SessionsService) RevokeSession(ctx context.Context, options CallO
 	return service.client.Call(ctx, "revokeSession", options)
 }
 
+// AgencyService manages client links and invitations for the authenticated agency.
+type AgencyService struct{ client *Client }
+
+// ListAgencyClients calls the canonical listAgencyClients operation.
+func (service *AgencyService) ListAgencyClients(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "listAgencyClients", options)
+}
+
+// InviteAgencyClient calls the canonical inviteAgencyClient operation.
+func (service *AgencyService) InviteAgencyClient(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "inviteAgencyClient", options)
+}
+
+// RevokeAgencyClient calls the canonical revokeAgencyClient operation.
+func (service *AgencyService) RevokeAgencyClient(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "revokeAgencyClient", options)
+}
+
 // AuditService exposes the audit operation group.
 type AuditService struct{ client *Client }
 
@@ -323,6 +344,11 @@ func (service *ConnectionsService) StartAccountConnection(ctx context.Context, o
 
 // AccountsService exposes the accounts operation group.
 type AccountsService struct{ client *Client }
+
+// CheckCommentAttachmentCapabilities calls the provider capability operation.
+func (service *AccountsService) CheckCommentAttachmentCapabilities(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "checkCommentAttachmentCapabilities", options)
+}
 
 // DisconnectAccount calls the disconnectAccount operation.
 func (service *AccountsService) DisconnectAccount(ctx context.Context, options CallOptions) (*Response, error) {
