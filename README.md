@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 108 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.3.0
+go get github.com/VediSMM/sdk-go@v0.4.0
 ```
 
 ## Quick start
@@ -71,3 +71,9 @@ There is intentionally no destination-update method. Create a new link when the 
 - Webhook signatures use HMAC-SHA256 over the original bytes and optional atomic replay protection.
 
 See the [English guide](docs/en/guide.md) and [API reference](docs/en/api-reference.md).
+
+## Original files in a VK first comment
+
+Upload owned JPEG or PNG files with the media upload operation. Set the text multipart field `preserve_original` to `true` to retain the original bytes and metadata. Pass up to ten media IDs in `first_comment_media_ids` in the JSON body for creating or updating a draft. These files are separate from `media_ids` for the body of the post. Select a VK wall destination and optionally set `first_comment`. For an update, an empty list clears the files and omission preserves them.
+
+Write the text field with `multipart.Writer.WriteField` before closing the request body.
