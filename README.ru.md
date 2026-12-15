@@ -11,7 +11,7 @@
 ## Установка
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.5.0
+go get github.com/VediSMM/sdk-go@v0.6.0
 ```
 
 ## Быстрый старт
@@ -28,7 +28,7 @@ if err != nil {
 fmt.Printf("%v\n", response.Data)
 ```
 
-Фасад предоставляет сервисы `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics`, `TrackingLinks`, `TrackingAnalytics` и `Webhooks`.
+Фасад предоставляет сервисы `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Projects`, `PluginPublications`, `Agency`, `Analytics`, `TrackingLinks`, `TrackingAnalytics` и `Webhooks`.
 
 Для трекинговых ссылок есть отдельный типизированный интерфейс. Destination остаётся строкой и отправляется без изменений; проверка, сокращение и атрибуция выполняются API:
 
@@ -59,6 +59,10 @@ _, err = sdk.TrackingLinks.Disable(
 - Webhook проверяется HMAC-SHA256 по исходным байтам и поддерживает атомарную replay-защиту.
 
 Подробности находятся в [русском руководстве](docs/ru/guide.md) и [справочнике методов](docs/ru/api-reference.md).
+
+## Вид фотографий ВКонтакте
+
+Для обычной записи в сообществе ВКонтакте с 2–10 фотографиями без других медиа передайте `vk_photo_layout` на верхнем уровне JSON. Значение `vedismm.VKPhotoLayoutGrid` задаёт сетку, `vedismm.VKPhotoLayoutCarousel` — карусель. Для новых записей по умолчанию выбрана карусель. Пропуск поля в PATCH сохраняет прежний выбор. [Как проверить черновик без публикации](docs/ru/guide.md#вид-фотографий-вконтакте).
 
 ## Фото в первом комментарии ВКонтакте
 

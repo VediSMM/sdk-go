@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 112 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.5.0
+go get github.com/VediSMM/sdk-go@v0.6.0
 ```
 
 ## Quick start
@@ -40,7 +40,7 @@ func main() {
 }
 ```
 
-The facade exposes `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Analytics`, `TrackingLinks`, `TrackingAnalytics`, and `Webhooks` services.
+The facade exposes `System`, `Auth`, `Profile`, `Sessions`, `Audit`, `PersonalTokens`, `Preferences`, `Networks`, `Connections`, `Accounts`, `Groups`, `Media`, `Posts`, `Jobs`, `Calendar`, `Projects`, `PluginPublications`, `Agency`, `Analytics`, `TrackingLinks`, `TrackingAnalytics`, and `Webhooks` services.
 
 Tracking links have a focused typed surface. Destinations remain strings and are sent unchanged; validation, shortening, and attribution belong to the API:
 
@@ -71,6 +71,10 @@ There is intentionally no destination-update method. Create a new link when the 
 - Webhook signatures use HMAC-SHA256 over the original bytes and optional atomic replay protection.
 
 See the [English guide](docs/en/guide.md) and [API reference](docs/en/api-reference.md).
+
+## VK photo layout
+
+For a regular VK community post with 2–10 photos and no other media, set the top-level `vk_photo_layout` field to `vedismm.VKPhotoLayoutGrid` for a grid or `vedismm.VKPhotoLayoutCarousel` for a carousel. New posts default to `carousel`. Omit the field on PATCH to preserve the saved layout. [Check a draft without publishing](docs/en/guide.md#vk-photo-layout).
 
 ## Photos in a VK first comment
 

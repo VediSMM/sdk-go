@@ -48,7 +48,7 @@ func main() {
 		}
 	}
 	for _, required := range []string{
-		"go.mod", "client.go", "services.go", "README.md", "README.ru.md",
+		"go.mod", "client.go", "services.go", "types.go", "README.md", "README.ru.md",
 		"docs/en/guide.md", "docs/ru/guide.md", "LICENSE",
 	} {
 		if !entries[required] {
