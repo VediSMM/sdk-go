@@ -480,3 +480,64 @@ func TestCalendarImportAndRecoveryOperations(t *testing.T) {
 		}
 	}
 }
+
+func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
+	var bodies []map[string]any
+	client, err := NewClient(WithAccessToken("test-layout"), WithHTTPClient(&http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		var body map[string]any
+		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+			return nil, err
+		}
+		bodies = append(bodies, body)
+		switch request.URL.Path {
+		case "/api/v1/posts":
+			return httpResponse(201, nil, `{"data":{"options":{"vk_photo_layout":"grid"}}}`), nil
+		case "/api/v1/plugin-publications/42/preflight":
+			return httpResponse(200, nil, `{"data":{"vk_photo_layout":"grid"}}`), nil
+		default:
+			return httpResponse(200, nil, `{}`), nil
+		}
+	})}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sdk := NewWithClient(client)
+	ctx := context.Background()
+	grid := map[string]any{"media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid}
+	created, err := sdk.Posts.CreatePostDraft(ctx, CallOptions{IdempotencyKey: "create-layout", Body: grid})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(created.Data, map[string]any{"data": map[string]any{"options": map[string]any{"vk_photo_layout": "grid"}}}) {
+		t.Fatalf("post = %#v", created.Data)
+	}
+	if _, err := sdk.Posts.CheckPostConstraints(ctx, CallOptions{Body: grid}); err != nil {
+		t.Fatal(err)
+	}
+	draft := map[string]any{"project_id": "00000000-0000-4000-8000-000000000001", "media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid}
+	if _, err := sdk.PluginPublications.CreatePluginPublicationDraft(ctx, CallOptions{IdempotencyKey: "plugin-layout", Body: draft}); err != nil {
+		t.Fatal(err)
+	}
+
+	path := map[string]string{"id": "42"}
+	preflight, err := sdk.PluginPublications.PreflightPluginPublication(ctx, CallOptions{Path: path, Body: map[string]string{"action": "publish"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(preflight.Data, map[string]any{"data": map[string]any{"vk_photo_layout": "grid"}}) {
+		t.Fatalf("preflight = %#v", preflight.Data)
+	}
+	if _, err := sdk.Posts.UpdatePostDraft(ctx, CallOptions{Path: path, IfMatch: `"1"`, Body: map[string]any{"vk_photo_layout": VKPhotoLayoutCarousel}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sdk.Posts.UpdatePostDraft(ctx, CallOptions{Path: path, IfMatch: `"2"`, Body: map[string]string{"content": "updated"}}); err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []any{"grid", "grid", "grid", nil, "carousel", nil} {
+		got, present := bodies[i]["vk_photo_layout"]
+		if got != want || present != (want != nil) {
+			t.Fatalf("body[%d] = %#v, want layout %v", i, bodies[i], want)
+		}
+	}
+}

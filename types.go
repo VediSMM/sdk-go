@@ -71,6 +71,17 @@ type Response struct {
 // TokenProvider returns the credential for the current request.
 type TokenProvider func(context.Context) (string, error)
 
+// VKPhotoLayout selects how VK displays 2–10 photos in a regular community post.
+// Set vk_photo_layout at the top level. Omit it from a patch to keep the saved layout.
+type VKPhotoLayout string
+
+const (
+	// VKPhotoLayoutCarousel is the default for new posts.
+	VKPhotoLayoutCarousel VKPhotoLayout = "carousel"
+	// VKPhotoLayoutGrid displays the photos in a grid.
+	VKPhotoLayoutGrid VKPhotoLayout = "grid"
+)
+
 // TrackingSettings configures server-side per-target link processing for posts.
 type TrackingSettings struct {
 	ShortenLinks bool `json:"shorten_links"`
