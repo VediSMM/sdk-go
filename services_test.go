@@ -37,10 +37,10 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 		"agency": sdk.Agency, "audit": sdk.Audit, "personalTokens": sdk.PersonalTokens, "preferences": sdk.Preferences,
 		"networks": sdk.Networks, "connections": sdk.Connections, "accounts": sdk.Accounts,
 		"groups": sdk.Groups, "media": sdk.Media, "posts": sdk.Posts, "jobs": sdk.Jobs,
-		"calendar": sdk.Calendar, "projects": sdk.Projects, "pluginPublications": sdk.PluginPublications, "analytics": sdk.Analytics, "webhooks": sdk.Webhooks,
+		"calendar": sdk.Calendar, "projects": sdk.Projects, "pluginPublications": sdk.PluginPublications, "analytics": sdk.Analytics, "mobile": sdk.Mobile, "webhooks": sdk.Webhooks,
 		"trackingLinks": sdk.TrackingLinks, "trackingAnalytics": sdk.TrackingAnalytics,
 	}
-	actual := make([]string, 0, 112)
+	actual := make([]string, 0, 117)
 	seen := make(map[string]string)
 	for service, operations := range OperationOwnership() {
 		value, ok := services[service]
@@ -62,8 +62,8 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 	}
 	sort.Strings(expected)
 	sort.Strings(actual)
-	if len(actual) != 112 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
-		t.Fatalf("service coverage differs from canonical 112 operations")
+	if len(actual) != 117 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
+		t.Fatalf("service coverage differs from canonical 117 operations")
 	}
 }
 
@@ -504,7 +504,7 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 
 	sdk := NewWithClient(client)
 	ctx := context.Background()
-	grid := map[string]any{"media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid}
+	grid := map[string]any{"media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true}
 	created, err := sdk.Posts.CreatePostDraft(ctx, CallOptions{IdempotencyKey: "create-layout", Body: grid})
 	if err != nil {
 		t.Fatal(err)
@@ -515,7 +515,7 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 	if _, err := sdk.Posts.CheckPostConstraints(ctx, CallOptions{Body: grid}); err != nil {
 		t.Fatal(err)
 	}
-	draft := map[string]any{"project_id": "00000000-0000-4000-8000-000000000001", "media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid}
+	draft := map[string]any{"project_id": "00000000-0000-4000-8000-000000000001", "media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true}
 	if _, err := sdk.PluginPublications.CreatePluginPublicationDraft(ctx, CallOptions{IdempotencyKey: "plugin-layout", Body: draft}); err != nil {
 		t.Fatal(err)
 	}
@@ -535,6 +535,9 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i, want := range []any{"grid", "grid", "grid", nil, "carousel", nil} {
+		if i < 3 && bodies[i]["vk_story"] != true {
+			t.Fatalf("missing story flag in body %d", i)
+		}
 		got, present := bodies[i]["vk_photo_layout"]
 		if got != want || present != (want != nil) {
 			t.Fatalf("body[%d] = %#v, want layout %v", i, bodies[i], want)

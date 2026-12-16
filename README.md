@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Official standard-library-first Go client for all 112 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
+Official standard-library-first Go client for all 117 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Security policy](SECURITY.md)
 
@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 112 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.6.0
+go get github.com/VediSMM/sdk-go@v0.7.0
 ```
 
 ## Quick start
@@ -87,3 +87,13 @@ Write the text field with `multipart.Writer.WriteField` before closing the reque
 ## Agency clients
 
 The agency service exposes `listAgencyClients`, `inviteAgencyClient` and `revokeAgencyClient` using `agency:read` / `agency:write`. Clients confirm invitations in the web dashboard.
+
+## Share a VK community post to stories
+
+Send `{"account_ids":[42],"content":"News","vk_story":true}` to `POST /posts/constraints` before creating a draft. Replace 42 with a connected VK community account ID. The same optional top-level boolean works for creating or updating a post and for plugin drafts. It defaults to false. On PATCH, omit it to preserve the choice or send false to clear it. Review `options.vk_story` on a post and `vk_story` in preflight before confirming.
+
+After each successful community wall post, a separate story links to that post. It uses the first photo or MP4 attachment, or a text card if there is no media. This includes scheduled posts. Check the story separately if it fails. Do not republish the wall post. Personal pages and standalone stories are excluded.
+
+Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
+
+[All 117 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.

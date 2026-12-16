@@ -28,6 +28,7 @@ type SDK struct {
 	Projects           *ProjectsService
 	PluginPublications *PluginPublicationsService
 	Analytics          *AnalyticsService
+	Mobile             *MobileService
 	TrackingLinks      *TrackingLinksService
 	TrackingAnalytics  *TrackingAnalyticsService
 	Webhooks           *WebhooksService
@@ -69,6 +70,7 @@ func NewWithClient(client *Client) *SDK {
 		Projects:           &ProjectsService{client: client},
 		PluginPublications: &PluginPublicationsService{client: client},
 		Analytics:          &AnalyticsService{client: client},
+		Mobile:             &MobileService{client: client},
 		TrackingLinks:      &TrackingLinksService{client: client},
 		TrackingAnalytics:  &TrackingAnalyticsService{client: client},
 		Webhooks:           &WebhooksService{client: client},
@@ -96,7 +98,8 @@ func OperationOwnership() map[string][]string {
 		"calendar":           {"listCalendarEvents", "commitCalendarImport", "getCalendarReadiness", "previewCalendarImport"},
 		"projects":           {"archiveProject", "attachProjectAsset", "createProject", "getProject", "listProjects", "updateProject"},
 		"pluginPublications": {"createPluginPublicationDraft", "preflightPluginPublication", "publishPluginPublication", "schedulePluginPublication"},
-		"analytics":          {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts"},
+		"analytics":          {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts", "listAnalyticsVkPosts"},
+		"mobile":             {"getMobileActivity", "getMobileThread", "listMobileComments", "respondMobileThread"},
 		"trackingLinks":      {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
 		"trackingAnalytics":  {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
 		"webhooks":           {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
@@ -541,6 +544,34 @@ func (service *AnalyticsService) GetAnalyticsTimeseries(ctx context.Context, opt
 // ListAnalyticsPosts calls the listAnalyticsPosts operation.
 func (service *AnalyticsService) ListAnalyticsPosts(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "listAnalyticsPosts", options)
+}
+
+// ListAnalyticsVkPosts calls the listAnalyticsVkPosts operation.
+func (service *AnalyticsService) ListAnalyticsVkPosts(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "listAnalyticsVkPosts", options)
+}
+
+// MobileService exposes mobile activity and comments.
+type MobileService struct{ client *Client }
+
+// GetMobileActivity calls the getMobileActivity operation.
+func (service *MobileService) GetMobileActivity(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getMobileActivity", options)
+}
+
+// GetMobileThread calls the getMobileThread operation.
+func (service *MobileService) GetMobileThread(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getMobileThread", options)
+}
+
+// ListMobileComments calls the listMobileComments operation.
+func (service *MobileService) ListMobileComments(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "listMobileComments", options)
+}
+
+// RespondMobileThread calls the respondMobileThread operation.
+func (service *MobileService) RespondMobileThread(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "respondMobileThread", options)
 }
 
 // TrackingLinksService exposes immutable tracking-link lifecycle operations.

@@ -45,8 +45,8 @@ func main() {
 			owned[operationID] = true
 		}
 	}
-	if len(operations) != 112 || len(owned) != 112 {
-		fail("operation coverage must be 112/112, got %d/%d", len(operations), len(owned))
+	if len(operations) != 117 || len(owned) != 117 {
+		fail("operation coverage must be 117/117, got %d/%d", len(operations), len(owned))
 	}
 	ids := make([]string, 0, len(operations))
 	for operationID := range operations {
@@ -59,7 +59,7 @@ func main() {
 			fail("missing API reference entry: %s", operationID)
 		}
 	}
-	fmt.Println("Documentation covers all 112 operations in English and Russian.")
+	fmt.Println("Documentation covers all 117 operations in English and Russian.")
 }
 
 func fail(format string, arguments ...any) {
