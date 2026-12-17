@@ -504,7 +504,7 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 
 	sdk := NewWithClient(client)
 	ctx := context.Background()
-	grid := map[string]any{"media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true}
+	grid := map[string]any{"media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true, "vk_message_button": true}
 	created, err := sdk.Posts.CreatePostDraft(ctx, CallOptions{IdempotencyKey: "create-layout", Body: grid})
 	if err != nil {
 		t.Fatal(err)
@@ -515,7 +515,7 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 	if _, err := sdk.Posts.CheckPostConstraints(ctx, CallOptions{Body: grid}); err != nil {
 		t.Fatal(err)
 	}
-	draft := map[string]any{"project_id": "00000000-0000-4000-8000-000000000001", "media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true}
+	draft := map[string]any{"project_id": "00000000-0000-4000-8000-000000000001", "media_ids": []int{3, 4}, "vk_photo_layout": VKPhotoLayoutGrid, "vk_story": true, "vk_message_button": true}
 	if _, err := sdk.PluginPublications.CreatePluginPublicationDraft(ctx, CallOptions{IdempotencyKey: "plugin-layout", Body: draft}); err != nil {
 		t.Fatal(err)
 	}
@@ -535,7 +535,7 @@ func TestVKPhotoLayoutOnlySentWhenRequested(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i, want := range []any{"grid", "grid", "grid", nil, "carousel", nil} {
-		if i < 3 && bodies[i]["vk_story"] != true {
+		if i < 3 && (bodies[i]["vk_story"] != true || bodies[i]["vk_message_button"] != true) {
 			t.Fatalf("missing story flag in body %d", i)
 		}
 		got, present := bodies[i]["vk_photo_layout"]
