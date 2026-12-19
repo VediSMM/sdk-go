@@ -356,6 +356,9 @@ func prepareHeaders(options CallOptions, token string) (http.Header, error) {
 	if token != "" {
 		headers.Set("Authorization", "Bearer "+token)
 		headers.Set("X-API-Token", token)
+		if headers.Get("X-VediSMM-Client") == "" {
+			headers.Set("X-VediSMM-Client", "sdk-go")
+		}
 	}
 	if options.IdempotencyKey != "" {
 		if err := validateHeaderValue("idempotency key", options.IdempotencyKey); err != nil {
