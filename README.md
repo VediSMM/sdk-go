@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 117 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.8.0
+go get github.com/VediSMM/sdk-go@v0.8.1
 ```
 
 ## Quick start
@@ -101,3 +101,7 @@ Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected net
 ## VK community message button
 
 Send `"vk_message_button": true` at the top level of a constraint check or draft request. Connect a community via VK ID, enable its messages and attach 1–10 photos without video. The button opens the chat of the publishing community. Check `options.vk_message_button` in the post response and `vk_message_button` at preflight. Omit the field on PATCH to keep the choice or send `false` to disable it. Obtain fresh approval after changes.
+
+## Request limits
+
+Authenticated requests send `sdk-go` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).
