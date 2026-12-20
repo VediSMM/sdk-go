@@ -1,6 +1,6 @@
 # Справочник методов Go SDK
 
-Фасад предоставляет ровно 117 операций пользовательского API v1. Административных методов намеренно нет.
+Фасад предоставляет ровно 118 операций пользовательского API v1. Административных методов намеренно нет.
 
 Существующие generic-методы имеют сигнатуру `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. Типизированные tracking-методы используют filters/results и variadic `vedismm.CallOption`.
 
@@ -131,6 +131,7 @@
 ## `Analytics`
 
 - `GetAnalyticsAudience` — `getAnalyticsAudience`
+- `GetAnalyticsAudienceReport` — `getAnalyticsAudienceReport`
 - `GetAnalyticsNetworks` — `getAnalyticsNetworks`
 - `GetAnalyticsSummary` — `getAnalyticsSummary`
 - `GetAnalyticsTimeseries` — `getAnalyticsTimeseries`
