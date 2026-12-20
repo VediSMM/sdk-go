@@ -98,7 +98,7 @@ func OperationOwnership() map[string][]string {
 		"calendar":           {"listCalendarEvents", "commitCalendarImport", "getCalendarReadiness", "previewCalendarImport"},
 		"projects":           {"archiveProject", "attachProjectAsset", "createProject", "getProject", "listProjects", "updateProject"},
 		"pluginPublications": {"createPluginPublicationDraft", "preflightPluginPublication", "publishPluginPublication", "schedulePluginPublication"},
-		"analytics":          {"getAnalyticsAudience", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts", "listAnalyticsVkPosts"},
+		"analytics":          {"getAnalyticsAudience", "getAnalyticsAudienceReport", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts", "listAnalyticsVkPosts"},
 		"mobile":             {"getMobileActivity", "getMobileThread", "listMobileComments", "respondMobileThread"},
 		"trackingLinks":      {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
 		"trackingAnalytics":  {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
@@ -524,6 +524,11 @@ type AnalyticsService struct{ client *Client }
 // GetAnalyticsAudience calls the getAnalyticsAudience operation.
 func (service *AnalyticsService) GetAnalyticsAudience(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "getAnalyticsAudience", options)
+}
+
+// GetAnalyticsAudienceReport calls the getAnalyticsAudienceReport operation.
+func (service *AnalyticsService) GetAnalyticsAudienceReport(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getAnalyticsAudienceReport", options)
 }
 
 // GetAnalyticsNetworks calls the getAnalyticsNetworks operation.

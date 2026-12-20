@@ -1,6 +1,6 @@
 # Go SDK API reference
 
-The facade exposes exactly the 117 user API v1 operations below. Administrative operations are intentionally absent.
+The facade exposes exactly the 118 user API v1 operations below. Administrative operations are intentionally absent.
 
 Existing generic service methods have the signature `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. The focused tracking signatures use typed filters/results and variadic `vedismm.CallOption` values.
 
@@ -131,6 +131,7 @@ Existing generic service methods have the signature `(context.Context, vedismm.C
 ## `Analytics`
 
 - `GetAnalyticsAudience` — `getAnalyticsAudience`
+- `GetAnalyticsAudienceReport` — `getAnalyticsAudienceReport`
 - `GetAnalyticsNetworks` — `getAnalyticsNetworks`
 - `GetAnalyticsSummary` — `getAnalyticsSummary`
 - `GetAnalyticsTimeseries` — `getAnalyticsTimeseries`

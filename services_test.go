@@ -40,7 +40,7 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 		"calendar": sdk.Calendar, "projects": sdk.Projects, "pluginPublications": sdk.PluginPublications, "analytics": sdk.Analytics, "mobile": sdk.Mobile, "webhooks": sdk.Webhooks,
 		"trackingLinks": sdk.TrackingLinks, "trackingAnalytics": sdk.TrackingAnalytics,
 	}
-	actual := make([]string, 0, 117)
+	actual := make([]string, 0, 118)
 	seen := make(map[string]string)
 	for service, operations := range OperationOwnership() {
 		value, ok := services[service]
@@ -62,8 +62,8 @@ func TestEveryCanonicalOperationHasOneExportedServiceMethod(t *testing.T) {
 	}
 	sort.Strings(expected)
 	sort.Strings(actual)
-	if len(actual) != 117 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
-		t.Fatalf("service coverage differs from canonical 117 operations")
+	if len(actual) != 118 || strings.Join(actual, "\n") != strings.Join(expected, "\n") {
+		t.Fatalf("service coverage differs from canonical 118 operations")
 	}
 }
 
