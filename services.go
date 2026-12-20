@@ -99,7 +99,7 @@ func OperationOwnership() map[string][]string {
 		"projects":           {"archiveProject", "attachProjectAsset", "createProject", "getProject", "listProjects", "updateProject"},
 		"pluginPublications": {"createPluginPublicationDraft", "preflightPluginPublication", "publishPluginPublication", "schedulePluginPublication"},
 		"analytics":          {"getAnalyticsAudience", "getAnalyticsAudienceReport", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts", "listAnalyticsVkPosts"},
-		"mobile":             {"getMobileActivity", "getMobileThread", "listMobileComments", "respondMobileThread"},
+		"mobile":             {"getMobileActivity", "getMobileAudience", "getMobileThread", "listMobileComments", "respondMobileThread"},
 		"trackingLinks":      {"archiveTrackingLink", "createTrackingLink", "disableTrackingLink", "getTrackingLink", "listTrackingLinks"},
 		"trackingAnalytics":  {"getTrackingAnalyticsGeo", "getTrackingAnalyticsSummary", "getTrackingAnalyticsTimeseries", "listTrackingAnalyticsLinks", "listTrackingAnalyticsPosts", "listTrackingAnalyticsSources"},
 		"webhooks":           {"createWebhook", "deleteWebhook", "getWebhook", "getWebhookDelivery", "listWebhookDeliveries", "listWebhooks", "retryWebhookDelivery", "rotateWebhookSecret", "testWebhook", "updateWebhook"},
@@ -562,6 +562,11 @@ type MobileService struct{ client *Client }
 // GetMobileActivity calls the getMobileActivity operation.
 func (service *MobileService) GetMobileActivity(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "getMobileActivity", options)
+}
+
+// GetMobileAudience calls the getMobileAudience operation.
+func (service *MobileService) GetMobileAudience(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getMobileAudience", options)
 }
 
 // GetMobileThread calls the getMobileThread operation.
