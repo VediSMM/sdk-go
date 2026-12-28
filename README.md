@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 119 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.9.1
+go get github.com/VediSMM/sdk-go@v0.10.0
 ```
 
 ## Quick start
