@@ -37,14 +37,14 @@ func TestOperationsExactlyMatchCanonicalUserContract(t *testing.T) {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if digest := fmt.Sprintf("%x", sha256.Sum256(raw)); digest != "ac6d216a2a5e48b6120e6469e812bd152aee68c9b8b8822fdfa549480317c919" {
+	if digest := fmt.Sprintf("%x", sha256.Sum256(raw)); digest != "583fc0fdc2ee2a3da26ebdd6caa89389a51a8e3a561abfc2bda8890ea667a85c" {
 		t.Fatalf("manifest SHA-256 = %s", digest)
 	}
-	if manifest.ContractVersion != "1.18.0" || manifest.ContractSHA256 != "75931a4ec965531ce1c31e5870fa7258b7828af066a5f7b2dd5e847f95c453c0" {
+	if manifest.ContractVersion != "1.20.0" || manifest.ContractSHA256 != "1bc1a3bc9b419509a78feac30e177260600c4b70338ca84c14ffeccb5a47ed28" {
 		t.Fatalf("canonical provenance = %s/%s", manifest.ContractVersion, manifest.ContractSHA256)
 	}
-	if manifest.OperationCount != 119 {
-		t.Fatalf("manifest operation count = %d, want 119", manifest.OperationCount)
+	if manifest.OperationCount != 126 {
+		t.Fatalf("manifest operation count = %d, want 126", manifest.OperationCount)
 	}
 
 	expected := make([]string, 0, len(manifest.Operations))
@@ -74,8 +74,8 @@ func TestOperationsExactlyMatchCanonicalUserContract(t *testing.T) {
 	}
 	sort.Strings(expected)
 	sort.Strings(actual)
-	if len(actual) != 119 {
-		t.Fatalf("SDK operation count = %d, want 119", len(actual))
+	if len(actual) != 126 {
+		t.Fatalf("SDK operation count = %d, want 126", len(actual))
 	}
 	if strings.Join(actual, "\n") != strings.Join(expected, "\n") {
 		t.Fatalf("SDK operation catalog differs from canonical manifest")

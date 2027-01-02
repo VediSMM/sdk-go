@@ -1,6 +1,6 @@
 # Go SDK API reference
 
-The facade exposes exactly the 119 user API v1 operations below. Administrative operations are intentionally absent.
+The facade exposes exactly the 126 user API v1 operations below. Administrative operations are intentionally absent.
 
 Existing generic service methods have the signature `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. The focused tracking signatures use typed filters/results and variadic `vedismm.CallOption` values.
 
@@ -124,6 +124,13 @@ Existing generic service methods have the signature `(context.Context, vedismm.C
 ## `Calendar`
 
 - `CommitCalendarImport` — `commitCalendarImport`
+- `UpdateRssSource` — `updateRssSource`
+- `PreviewRssSource` — `previewRssSource`
+- `PauseRssSource` — `pauseRssSource`
+- `ListRssSources` — `listRssSources`
+- `GetRssSource` — `getRssSource`
+- `DeleteRssSource` — `deleteRssSource`
+- `CreateRssSource` — `createRssSource`
 - `GetCalendarReadiness` — `getCalendarReadiness`
 - `PreviewCalendarImport` — `previewCalendarImport`
 - `ListCalendarEvents` — `listCalendarEvents`

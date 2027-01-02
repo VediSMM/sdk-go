@@ -1,6 +1,6 @@
 # VediSMM Go SDK
 
-Official standard-library-first Go client for all 119 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
+Official standard-library-first Go client for all 126 operations of the VediSMM user API v1. The module deliberately contains no administrative API.
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Security policy](SECURITY.md)
 
@@ -11,7 +11,7 @@ Official standard-library-first Go client for all 119 operations of the VediSMM 
 ## Install
 
 ```bash
-go get github.com/VediSMM/sdk-go@v0.10.0
+go get github.com/VediSMM/sdk-go@v0.11.0
 ```
 
 ## Quick start
@@ -96,7 +96,7 @@ After each successful community wall post, a separate story links to that post. 
 
 Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
 
-[All 119 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
+[All 126 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
 
 ## VK community message button
 

@@ -1,6 +1,6 @@
 # Справочник методов Go SDK
 
-Фасад предоставляет ровно 119 операций пользовательского API v1. Административных методов намеренно нет.
+Фасад предоставляет ровно 126 операций пользовательского API v1. Административных методов намеренно нет.
 
 Существующие generic-методы имеют сигнатуру `(context.Context, vedismm.CallOptions) (*vedismm.Response, error)`. Типизированные tracking-методы используют filters/results и variadic `vedismm.CallOption`.
 
@@ -124,6 +124,13 @@
 ## `Calendar`
 
 - `CommitCalendarImport` — `commitCalendarImport`
+- `UpdateRssSource` — `updateRssSource`
+- `PreviewRssSource` — `previewRssSource`
+- `PauseRssSource` — `pauseRssSource`
+- `ListRssSources` — `listRssSources`
+- `GetRssSource` — `getRssSource`
+- `DeleteRssSource` — `deleteRssSource`
+- `CreateRssSource` — `createRssSource`
 - `GetCalendarReadiness` — `getCalendarReadiness`
 - `PreviewCalendarImport` — `previewCalendarImport`
 - `ListCalendarEvents` — `listCalendarEvents`

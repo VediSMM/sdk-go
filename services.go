@@ -95,7 +95,7 @@ func OperationOwnership() map[string][]string {
 		"media":              {"deleteMedia", "getMedia", "getMediaContent", "getSignedMediaContent", "listMedia", "uploadMedia"},
 		"posts":              {"checkPostConstraints", "createPostDraft", "deletePostDraft", "getPost", "listPosts", "schedulePost", "unschedulePost", "updatePostDraft"},
 		"jobs":               {"deletePostEverywhere", "getPublicationJob", "listPublicationJobs", "publishPost", "recoverPostTarget", "retryPostTargets"},
-		"calendar":           {"listCalendarEvents", "commitCalendarImport", "getCalendarReadiness", "previewCalendarImport"},
+		"calendar":           {"listCalendarEvents", "commitCalendarImport", "updateRssSource", "previewRssSource", "pauseRssSource", "listRssSources", "getRssSource", "deleteRssSource", "createRssSource", "getCalendarReadiness", "previewCalendarImport"},
 		"projects":           {"archiveProject", "attachProjectAsset", "createProject", "getProject", "listProjects", "updateProject"},
 		"pluginPublications": {"createPluginPublicationDraft", "preflightPluginPublication", "publishPluginPublication", "schedulePluginPublication"},
 		"analytics":          {"getAnalyticsAudience", "getAnalyticsAudienceReport", "getAnalyticsNetworks", "getAnalyticsSummary", "getAnalyticsTimeseries", "listAnalyticsPosts", "listAnalyticsVkPosts"},
@@ -995,4 +995,39 @@ func (service *PluginPublicationsService) PublishPluginPublication(ctx context.C
 // SchedulePluginPublication calls the schedulePluginPublication operation.
 func (service *PluginPublicationsService) SchedulePluginPublication(ctx context.Context, options CallOptions) (*Response, error) {
 	return service.client.Call(ctx, "schedulePluginPublication", options)
+}
+
+// CreateRssSource calls the createRssSource operation.
+func (service *CalendarService) CreateRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "createRssSource", options)
+}
+
+// DeleteRssSource calls the deleteRssSource operation.
+func (service *CalendarService) DeleteRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "deleteRssSource", options)
+}
+
+// GetRssSource calls the getRssSource operation.
+func (service *CalendarService) GetRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "getRssSource", options)
+}
+
+// ListRssSources calls the listRssSources operation.
+func (service *CalendarService) ListRssSources(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "listRssSources", options)
+}
+
+// PauseRssSource calls the pauseRssSource operation.
+func (service *CalendarService) PauseRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "pauseRssSource", options)
+}
+
+// PreviewRssSource calls the previewRssSource operation.
+func (service *CalendarService) PreviewRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "previewRssSource", options)
+}
+
+// UpdateRssSource calls the updateRssSource operation.
+func (service *CalendarService) UpdateRssSource(ctx context.Context, options CallOptions) (*Response, error) {
+	return service.client.Call(ctx, "updateRssSource", options)
 }
